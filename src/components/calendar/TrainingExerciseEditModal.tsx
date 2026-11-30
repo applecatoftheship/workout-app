@@ -126,6 +126,8 @@ export function TrainingExerciseEditModal({
   const [previousRecord, setPreviousRecord] = useState<LatestExerciseRecord | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [summaryError, setSummaryError] = useState<string | null>(null)
+  // シェイク（2026年11月30日）：保存を押すたびに数を増やし、エラー文の key にして出し直す（出るたびに1回揺れる）
+  const [saveAttempt, setSaveAttempt] = useState(0)
   const [isSaving, setIsSaving] = useState(false)
 
   // 現在選択中の種目について、ユーザーがセット行を編集したか
@@ -331,6 +333,7 @@ export function TrainingExerciseEditModal({
   }
 
   const handleSave = async () => {
+    setSaveAttempt((count) => count + 1)
     if (!validate()) {
       return
     }
@@ -536,7 +539,7 @@ export function TrainingExerciseEditModal({
   // ②選んだら選択済みカード（「変更」で選び直し）＋前回記録＋セット行＋保存、の順に表示する。
   return (
     <div className="calendar-detail__form training-exercise-form">
-      {summaryError ? <p className="calendar-detail__form-error">{summaryError}</p> : null}
+      {summaryError ? <p key={saveAttempt} className="calendar-detail__form-error shake-on-show">{summaryError}</p> : null}
 
       {isNewExercise && !selectedExerciseId ? (
         <ExerciseSelector
@@ -546,6 +549,7 @@ export function TrainingExerciseEditModal({
           onExerciseCreated={handleExerciseCreated}
           onExerciseDeleted={loadExercises}
           error={errors.name}
+          errorKey={saveAttempt}
         />
       ) : (
         <div
@@ -583,7 +587,7 @@ export function TrainingExerciseEditModal({
             <p className="calendar-detail__warning">{buildLegDayMdWarningMessage(mdStatus as string)}</p>
           ) : null}
 
-          {errors.sets ? <p className="calendar-detail__error">{errors.sets}</p> : null}
+          {errors.sets ? <p key={saveAttempt} className="calendar-detail__error shake-on-show">{errors.sets}</p> : null}
           <TrainingSetTable
             rows={rows}
             previousSets={isNewExercise ? (previousRecord?.sets.map((set) => ({ weight: set.weight, reps: set.reps })) ?? null) : null}

@@ -26,6 +26,8 @@ type ExerciseSelectorProps = {
   onExerciseCreated: (exercise: ExerciseDefinition) => void
   onExerciseDeleted: () => void
   error?: string
+  /** 保存を押した回数。変わるたびにエラー文を出し直して揺らす（シェイク、2026年11月30日） */
+  errorKey?: number
 }
 
 export function ExerciseSelector({
@@ -35,6 +37,7 @@ export function ExerciseSelector({
   onExerciseCreated,
   onExerciseDeleted,
   error,
+  errorKey,
 }: ExerciseSelectorProps) {
   const { showToast } = useToast()
   const confirm = useConfirm()
@@ -134,7 +137,7 @@ export function ExerciseSelector({
         ))}
       </div>
 
-      {error ? <p className="calendar-detail__error">{error}</p> : null}
+      {error ? <p key={errorKey} className="calendar-detail__error shake-on-show">{error}</p> : null}
 
       {isShowingRecent ? <p className="exercise-selector__section-label">最近の種目</p> : null}
 

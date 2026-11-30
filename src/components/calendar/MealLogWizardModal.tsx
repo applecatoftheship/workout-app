@@ -144,6 +144,8 @@ export function MealLogWizardModal({ mealLogs, setMealLogs, selectedDate, mealLo
   const [photoFoodItemModalInitialName, setPhotoFoodItemModalInitialName] = useState<string | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [summaryError, setSummaryError] = useState<string | null>(null)
+  // シェイク（2026年11月30日）：保存を押すたびに数を増やし、エラー文の key にして出し直す（出るたびに1回揺れる）
+  const [saveAttempt, setSaveAttempt] = useState(0)
   // オフラインで食材の内訳を読み込めなかった編集（2026年11月6日）。保存させない
   const [itemsUnavailable, setItemsUnavailable] = useState(false)
   // 既存記録の編集で、食材の内訳を読み込み終えたか（2026年11月6日）。読み込み中に食材を足して
@@ -504,6 +506,7 @@ export function MealLogWizardModal({ mealLogs, setMealLogs, selectedDate, mealLo
   }
 
   const handleSave = async () => {
+    setSaveAttempt((count) => count + 1)
     if (itemsUnavailable) {
       setSummaryError('オフラインのため食材の内訳を読み込めませんでした。オンラインに戻ってから編集してください')
       return
@@ -665,7 +668,7 @@ export function MealLogWizardModal({ mealLogs, setMealLogs, selectedDate, mealLo
 
   return (
     <div className="calendar-detail__form meal-form">
-      {summaryError ? <p className="calendar-detail__form-error">{summaryError}</p> : null}
+      {summaryError ? <p key={saveAttempt} className="calendar-detail__form-error shake-on-show">{summaryError}</p> : null}
 
       <section className="meal-form__section" aria-label="食事タイプと時刻">
         <div className="meal-form__meta">
@@ -693,7 +696,7 @@ export function MealLogWizardModal({ mealLogs, setMealLogs, selectedDate, mealLo
             aria-label="食事時刻"
           />
         </div>
-        {errors.mealType ? <p className="calendar-detail__error">{errors.mealType}</p> : null}
+        {errors.mealType ? <p key={saveAttempt} className="calendar-detail__error shake-on-show">{errors.mealType}</p> : null}
       </section>
 
       <section className="meal-form__section" aria-label="食材・料理を追加">
@@ -826,7 +829,7 @@ export function MealLogWizardModal({ mealLogs, setMealLogs, selectedDate, mealLo
         ) : (
           <p className="meal-picker__empty">上の一覧から食材や料理を選ぶと、ここに追加されます</p>
         )}
-        {errors.items ? <p className="calendar-detail__error">{errors.items}</p> : null}
+        {errors.items ? <p key={saveAttempt} className="calendar-detail__error shake-on-show">{errors.items}</p> : null}
 
         <div className="meal-form__totals" aria-label="合計">
           <span className="meal-form__totals-kcal">{Math.round(previewTotals.calories)}kcal</span>

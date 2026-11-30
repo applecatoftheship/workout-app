@@ -84,3 +84,8 @@
 .badge-gallery__toggle .panel-card__title {
   margin: 0;
 }
+
+.badge-gallery__count-skeleton {
+  display: inline-block;
+  vertical-align: middle;
+}

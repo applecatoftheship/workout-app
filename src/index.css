@@ -29,6 +29,7 @@
 @import '@fontsource/montserrat/latin-ext-700.css';
 @import './styles/tokens.css';
 @import './styles/buttons.css';
+@import './styles/motion.css';
 
 :root {
   /*

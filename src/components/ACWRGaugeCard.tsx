@@ -3,6 +3,7 @@ import './WeeklyACWRTrendCard.css'
 import type { ACWRResult, MuscleLocation, SorenessLevel } from '../types'
 import { MUSCLE_LOCATION_LABELS, SORENESS_LEVEL_LABELS } from '../utils/acwrHelpers'
 import { TrackRing } from './TrackRing'
+import { Skeleton } from './common/Skeleton'
 import { ChevronRightIcon } from './icons'
 import { buildSparklinePath } from '../utils/sparkline'
 import type { DailyACWRPoint } from '../utils/acwrHelpers'
@@ -57,7 +58,15 @@ export function ACWRGaugeCard({
     return (
       <section className="panel-card acwr-card">
         <h2 className="panel-card__title">疲労残高（ACWR）</h2>
-        <p className="panel-card__description">読み込み中...</p>
+        {/* スケルトンスクリーン（2026年11月30日）：読み込み後と同じ並び（リング＋推移＋ひとこと）の骨組み */}
+        <div className="acwr-card__summary" role="status" aria-label="疲労残高を読み込み中">
+          <Skeleton width={56} height={56} circle />
+          <span className="acwr-card__trend">
+            <Skeleton height={28} />
+            <Skeleton width="40%" height={10} />
+          </span>
+        </div>
+        <Skeleton width="80%" height={12} />
       </section>
     )
   }

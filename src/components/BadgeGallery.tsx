@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './BadgeGallery.css'
+import { Skeleton } from './common/Skeleton'
 import { BADGE_DEFINITIONS, BADGE_ORDER } from '../constants/badges'
 import { useBadgeEvaluator } from '../hooks/useBadgeEvaluator'
 import { fetchSportLogs } from '../api/sportLogs'
@@ -96,7 +97,11 @@ export function BadgeGallery({ trainingLogs, mealLogs, dailyConditions, today, t
       >
         <span className="panel-card__title">獲得バッジ</span>
         <span className="badge-gallery__count">
-          {isLoading ? '読み込み中...' : `${BADGE_ORDER.filter((badgeId) => unlockedIds.has(badgeId)).length} / ${BADGE_ORDER.length}`}
+          {isLoading ? (
+            <span aria-label="読み込み中" className="badge-gallery__count-skeleton">
+              <Skeleton width={40} height={12} />
+            </span>
+          ) : `${BADGE_ORDER.filter((badgeId) => unlockedIds.has(badgeId)).length} / ${BADGE_ORDER.length}`}
           <span aria-hidden="true">{isOpen ? ' ▼' : ' ▶'}</span>
         </span>
       </button>

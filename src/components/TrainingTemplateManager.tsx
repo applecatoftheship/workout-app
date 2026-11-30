@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './calendar/CalendarForms.css'
+import { SkeletonLines } from './common/Skeleton'
 // .button/.button--primary等はGoalPanel.cssで定義されている。従来は
 // GoalPanel.tsxと同一チャンクで読み込まれることに暗黙に依存していたが
 // （Phase 0で発見したRecordFormModalのCSS依存漏れと同種の潜在バグ）、
@@ -174,7 +175,7 @@ export function TrainingTemplateManager({ todayString, openRecordModal }: Traini
         ) : null}
       </div>
 
-      {isLoadingTemplates ? <p className="panel-card__description">読み込み中...</p> : null}
+      {isLoadingTemplates ? <SkeletonLines lines={2} label="テンプレートを読み込み中" /> : null}
 
       {!isLoadingTemplates && !isFormOpen && templates.length === 0 ? (
         <p className="panel-card__description">登録済みのテンプレートはありません</p>

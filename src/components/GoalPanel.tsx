@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './GoalPanel.css'
+import { SkeletonLines } from './common/Skeleton'
 import { useToast } from '../hooks/useToast'
 import { useConfirm } from '../hooks/useConfirm'
 import { deleteGoalByMonth, fetchGoalYearMonths, fetchGoalsByMonthReadOnly, upsertGoals } from '../api/goals'
@@ -463,7 +464,7 @@ export function GoalPanel({ goals, setGoals, trainingLogs, dailyConditions, toda
               </article>
             </div>
           ) : isLoadingHistory ? (
-            <p className="panel-card__description">読み込み中...</p>
+            <SkeletonLines lines={3} label="過去の目標を読み込み中" />
           ) : historyGoals ? (
             // 過去月は「その月に実際にどれだけ進捗したか」を再計算する機能ではなく、
             // 設定されていた目標値そのものを確認するための一覧表示にとどめる

@@ -6,6 +6,7 @@ import { withOfflineCache } from '../offline/offlineCache'
 import { NUTRIENT_LABELS, recommendDishes, recommendTraining } from '../utils/recommendationHelpers'
 import type { DateString, DishWithDetails, ExerciseDefinition, MealLog, TrainingLog } from '../types'
 import './RecommendationCard.css'
+import { SkeletonLines } from './common/Skeleton'
 
 // おすすめ機能（2026年11月6日）：ホーム画面に、食事・トレーニングの記録から出した
 // おすすめの料理と種目を表示する（計算は utils/recommendationHelpers.ts）。
@@ -75,17 +76,27 @@ export function RecommendationCard({
       {loadFailed ? (
         <p className="recommendation-card__note">料理・種目の一覧を読み込めませんでした。通信できるときに開き直してください。</p>
       ) : !dishRecommendation || !trainingRecommendation ? (
-        <p className="recommendation-card__note">読み込み中…</p>
+        // 読み込み後と同じ並び（見出し「食事」「トレーニング」とその下の行）にして、読み込み後に画面が大きくずれないようにする
+        <div className="recommendation-card__body" role="status" aria-label="おすすめを読み込み中">
+          <div className="recommendation-card__block" aria-hidden="true">
+            <h3 className="recommendation-card__heading">食事</h3>
+            <SkeletonLines lines={4} label="" />
+          </div>
+          <div className="recommendation-card__block" aria-hidden="true">
+            <h3 className="recommendation-card__heading">トレーニング</h3>
+            <SkeletonLines lines={4} label="" />
+          </div>
+        </div>
       ) : (
         <div className="recommendation-card__body">
           <div className="recommendation-card__block">
             <h3 className="recommendation-card__heading">食事</h3>
             {mealLogsStatus === 'loading' ? (
-              <p className="recommendation-card__note">食事の記録を読み込み中…</p>
+              <SkeletonLines lines={2} label="食事の記録を読み込み中" />
             ) : mealLogsStatus === 'failed' ? (
               <p className="recommendation-card__note">食事の記録を読み込めなかったため、料理のおすすめは出せません。通信できるときに開き直してください。</p>
             ) : goalsStatus === 'loading' ? (
-              <p className="recommendation-card__note">目標を読み込み中…</p>
+              <SkeletonLines lines={2} label="目標を読み込み中" />
             ) : goalsStatus === 'failed' ? (
               <p className="recommendation-card__note">目標を読み込めなかったため、料理のおすすめは出せません。通信できるときに開き直してください。</p>
             ) : goalsStatus === 'missing' || dishRecommendation.status === 'noGoals' ? (
@@ -133,7 +144,7 @@ export function RecommendationCard({
           <div className="recommendation-card__block">
             <h3 className="recommendation-card__heading">トレーニング</h3>
             {trainingLogsStatus === 'loading' ? (
-              <p className="recommendation-card__note">トレーニングの記録を読み込み中…</p>
+              <SkeletonLines lines={2} label="トレーニングの記録を読み込み中" />
             ) : trainingLogsStatus === 'failed' ? (
               <p className="recommendation-card__note">トレーニングの記録を読み込めなかったため、種目のおすすめは出せません。通信できるときに開き直してください。</p>
             ) : !trainingRecommendation ? null : (
