@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "id": "offline-app-opens",
+      "feedback": "そもそもオフラインではアプリがひらけない。（2026-11-05）",
+      "added": "2026-12-08",
+      "kind": "command",
+      "run": "npx vitest run src/utils/__tests__/offlineTimeout.test.ts src/offline/__tests__/offlineCache.test.ts",
+      "note": "オフラインで起動したとき、待ちを3秒で区切って端末の控えで画面を出す仕組み（be2ed11）のテスト"
+    },
+    {
+      "id": "offline-app-opens-on-device",
+      "feedback": "そもそもオフラインではアプリがひらけない。（2026-11-05）",
+      "added": "2026-12-08",
+      "kind": "manual",
+      "look": "iPhone のホーム画面のアイコンから、機内モードで起動し、真っ白のままにならずホーム画面が出ること（起動やログインの処理を変えたときに確かめる）"
+    },
+    {
+      "id": "calorie-ring-number-centered",
+      "feedback": "数値の表示がズレてると思います（2026-08-29）",
+      "added": "2026-12-08",
+      "kind": "command",
+      "run": "test -f src/pages/Dashboard.tsx && ! grep -nE 'className=\"calorie-ring__center[^\"]*reveal-fade' src/pages/Dashboard.tsx",
+      "note": "対象はカロリーリング中央の数値。原因は、translate で中央に置いた要素に、transform を使う演出クラス reveal-fade を付けたこと（87feb45）。同じ付け方に戻ったら落ちる"
+    },
+    {
+      "id": "dish-unit-nutrition",
+      "feedback": "食事を記録してみたところ保存が失敗したとエラーメッセージが出た（2026-09-04）",
+      "added": "2026-12-08",
+      "kind": "command",
+      "run": "npx vitest run src/utils/__tests__/dishHelpers.test.ts",
+      "note": "統括の調査で、料理の単位の食い違いでカロリーが数倍になる不具合が見つかった。料理の材料の単位を、食材の基準単位に固定する仕組み（f8aa837）のテスト"
+    },
+    {
+      "id": "home-not-cluttered",
+      "feedback": "画面にボタンや文字が多くごちゃごちゃしている（2026-11-06）",
+      "added": "2026-12-08",
+      "kind": "manual",
+      "look": "幅390pxでホームを開き、カードが整理後（5a1eb3a）の6枚（カロリー・疲労・今週の記録・おすすめ・体調・目標）より増えていないこと。増やす場合は、どのカードを畳むか外すかを報告に書く"
+    }
+  ]
+}

@@ -32,3 +32,5 @@ dev-dist
 
 # チェック担当の合格記録（ローカルのみ）
 .claude/state/
+.claude/.verify-stamp
+.claude/backups/
