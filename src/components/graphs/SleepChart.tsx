@@ -8,11 +8,10 @@ import {
   areaPathFor,
   buildAxisTicks,
   computeScale,
-  formatShortDate,
   pointsFor,
-  shouldShowLabel,
   valueToY,
 } from '../../utils/chartHelpers'
+import { ChartDateLabels } from './ChartDateLabels'
 
 type SleepChartProps = {
   // 睡眠時間0時間表示バグ対応（Phase 1-2、2026年9月14日。WeightChart.tsxの
@@ -132,13 +131,7 @@ export function SleepChart({ periodSleepSeries, periodSleepMA, targetSleepHours 
           {selectedMA != null ? ` / 7日平均: ${selectedMA.toFixed(1)}時間` : ''}
         </p>
       ) : null}
-      <div className="progress-graph__labels">
-        {periodSleepSeries.map((point, index) =>
-          shouldShowLabel(index, periodSleepSeries.length) ? (
-            <span key={point.date}>{formatShortDate(point.date)}</span>
-          ) : null,
-        )}
-      </div>
+      <ChartDateLabels dates={periodSleepSeries.map((point) => point.date)} />
     </div>
   )
 }

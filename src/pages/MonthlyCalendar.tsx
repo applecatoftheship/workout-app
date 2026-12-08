@@ -38,6 +38,16 @@ type MonthlyCalendarProps = {
   firstDayOfWeek: FirstDayOfWeek
 }
 
+// 選んだ日の見出し（2026年12月8日）：'2026-12-08' をそのまま出さず「12月8日(火)」にする。
+function formatSelectedDateHeading(dateKey: string) {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  if (!year || !month || !day) return dateKey
+  const weekday = ['日', '月', '火', '水', '木', '金', '土'][new Date(year, month - 1, day).getDay()]
+  // 今年以外の日は、どの年か分かるように年も出す。
+  const yearPrefix = year === new Date().getFullYear() ? '' : `${year}年`
+  return `${yearPrefix}${month}月${day}日(${weekday})`
+}
+
 export function MonthlyCalendar({
   trainingLogs,
   setTrainingLogs,
@@ -393,7 +403,7 @@ export function MonthlyCalendar({
 
       <div className="calendar-detail">
         <div className="calendar-detail__header">
-          <h3>{selectedDate}</h3>
+          <h3>{formatSelectedDateHeading(selectedDate)}</h3>
           <button
             type="button"
             className="btn-secondary btn-secondary--sm calendar-detail__badge"

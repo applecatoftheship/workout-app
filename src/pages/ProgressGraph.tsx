@@ -456,6 +456,7 @@ export function ProgressGraph({
             periodTrainingDays={periodTrainingDays}
             periodNutritionDays={periodNutritionDays}
             dailyCalorieGoal={dailyCalorieGoal}
+            lastDrawnDate={toDateKey(today)}
           />
         ) : null}
         {selectedChart === 'weight' ? (

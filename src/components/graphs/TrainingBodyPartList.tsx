@@ -7,10 +7,9 @@ import {
   areaPathFor,
   buildAxisTicks,
   computeScale,
-  formatShortDate,
   pointsFor,
-  shouldShowLabel,
 } from '../../utils/chartHelpers'
+import { ChartDateLabels } from './ChartDateLabels'
 
 export type BodyPartVolumeEntry = {
   bodyPart: string
@@ -64,13 +63,7 @@ function BodyPartDrilldownChart({
           return <circle key={dailyVolumes[index].date} cx={cx} cy={cy} r="3" fill={color} />
         })}
       </svg>
-      <div className="progress-graph__labels">
-        {dailyVolumes.map((point, index) =>
-          shouldShowLabel(index, dailyVolumes.length) ? (
-            <span key={point.date}>{formatShortDate(point.date)}</span>
-          ) : null,
-        )}
-      </div>
+      <ChartDateLabels dates={dailyVolumes.map((point) => point.date)} />
     </>
   )
 }

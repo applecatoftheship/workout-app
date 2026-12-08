@@ -6,11 +6,10 @@ import {
   MARGIN_RIGHT,
   buildAxisTicks,
   computeScale,
-  formatShortDate,
   pointsFor,
-  shouldShowLabel,
   valueToY,
 } from '../../utils/chartHelpers'
+import { ChartDateLabels } from './ChartDateLabels'
 
 type TrainingDay = { date: string; volume: number }
 type NutritionDay = { date: string; calories: number; protein: number; fat: number; carbohydrates: number }
@@ -20,6 +19,8 @@ type TrainingNutritionChartProps = {
   periodTrainingDays: TrainingDay[]
   periodNutritionDays: NutritionDay[]
   dailyCalorieGoal: number
+  // この日より先の日は、線と点を描かない（横軸と日付のラベルは期間全体のまま）。
+  lastDrawnDate?: string
 }
 
 // トレーニング×栄養 統合グラフ（Phase3、2026年9月19日新設）：負荷（トレーニング
@@ -38,6 +39,7 @@ export function TrainingNutritionChart({
   periodTrainingDays,
   periodNutritionDays,
   dailyCalorieGoal,
+  lastDrawnDate,
 }: TrainingNutritionChartProps) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
@@ -55,8 +57,11 @@ export function TrainingNutritionChart({
   )
 
   const { min, range } = computeScale([...trainingPercents, ...nutritionPercents, 0, 100])
-  const trainingPoints = pointsFor(trainingPercents, min, range)
-  const nutritionPoints = pointsFor(nutritionPercents, min, range)
+  // x の位置は期間全体の日数で決め、描くのは今日（lastDrawnDate）までの分だけ。
+  // 今日より先の日が 0% の線として描かれるのを防ぐ（periodDates は昇順）。
+  const drawnCount = lastDrawnDate ? periodDates.filter((date) => date <= lastDrawnDate).length : periodDates.length
+  const trainingPoints = pointsFor(trainingPercents, min, range).slice(0, drawnCount)
+  const nutritionPoints = pointsFor(nutritionPercents, min, range).slice(0, drawnCount)
   const ticks = buildAxisTicks(min, range, 0)
 
   const totalVolume = periodTrainingDays.reduce((sum, day) => sum + day.volume, 0)
@@ -164,11 +169,7 @@ export function TrainingNutritionChart({
         </p>
       ) : null}
 
-      <div className="progress-graph__labels">
-        {periodDates.map((date, index) =>
-          shouldShowLabel(index, periodDates.length) ? <span key={date}>{formatShortDate(date)}</span> : null,
-        )}
-      </div>
+      <ChartDateLabels dates={periodDates} />
     </div>
   )
 }

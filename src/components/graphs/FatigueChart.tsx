@@ -8,10 +8,9 @@ import {
   areaPathFor,
   buildAxisTicks,
   computeScale,
-  formatShortDate,
   pointsFor,
-  shouldShowLabel,
 } from '../../utils/chartHelpers'
+import { ChartDateLabels } from './ChartDateLabels'
 
 type FatigueChartProps = {
   // 疲労度0値表示バグ対応（Phase 1-2、2026年9月14日。WeightChart.tsxの
@@ -120,13 +119,7 @@ export function FatigueChart({ periodFatigueSeries, periodFatigueMA }: FatigueCh
           {selectedMA != null ? ` / 7日平均: ${selectedMA.toFixed(1)}/5` : ''}
         </p>
       ) : null}
-      <div className="progress-graph__labels">
-        {periodFatigueSeries.map((point, index) =>
-          shouldShowLabel(index, periodFatigueSeries.length) ? (
-            <span key={point.date}>{formatShortDate(point.date)}</span>
-          ) : null,
-        )}
-      </div>
+      <ChartDateLabels dates={periodFatigueSeries.map((point) => point.date)} />
     </div>
   )
 }

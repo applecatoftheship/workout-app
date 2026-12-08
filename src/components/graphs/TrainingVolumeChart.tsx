@@ -8,11 +8,10 @@ import {
   areaPathFor,
   buildAxisTicks,
   computeScale,
-  formatShortDate,
   pointsFor,
-  shouldShowLabel,
   valueToX,
 } from '../../utils/chartHelpers'
+import { ChartDateLabels } from './ChartDateLabels'
 
 type DailyVolumePoint = { date: string; volume: number }
 
@@ -68,6 +67,8 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
         ? `M ${valueToX(0, periodDailyVolume.length)},${areaBottomY} L ${maPoints.join(' L ')} L ${valueToX(drawnCount - 1, periodDailyVolume.length)},${areaBottomY} Z`
         : ''
   const ticks = buildAxisTicks(min, range, 0)
+  // 描く日が 1 件だけのときは線にならないため、点を必ず出す。
+  const showDots = periodDailyVolume.length <= 14 || drawnCount === 1
 
   return (
     <div className="progress-graph__chart-wrapper">
@@ -113,7 +114,8 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
           fill="none"
           className="progress-graph__line progress-graph__line--volume progress-graph__line--emphasis"
         />
-        {actualPoints.map((point, index) => {
+        {/* 点が多い期間は、点どうしが触れて読めなくなるため線だけにする（2026年12月8日） */}
+        {showDots && actualPoints.map((point, index) => {
           const [cx, cy] = point.split(',').map(Number)
           return (
             <circle
@@ -125,7 +127,7 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
             />
           )
         })}
-        {maPoints.map((point, index) => {
+        {showDots && maPoints.map((point, index) => {
           const [cx, cy] = point.split(',').map(Number)
           return (
             <circle
@@ -148,13 +150,7 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
           7日平均
         </span>
       </div>
-      <div className="progress-graph__labels">
-        {periodDailyVolume.map((point, index) =>
-          shouldShowLabel(index, periodDailyVolume.length) ? (
-            <span key={point.date}>{formatShortDate(point.date)}</span>
-          ) : null,
-        )}
-      </div>
+      <ChartDateLabels dates={periodDailyVolume.map((point) => point.date)} />
     </div>
   )
 }

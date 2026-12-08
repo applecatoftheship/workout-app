@@ -7,10 +7,9 @@ import {
   MARGIN_RIGHT,
   buildAxisTicks,
   computeScale,
-  formatShortDate,
   pointsFor,
-  shouldShowLabel,
 } from '../../utils/chartHelpers'
+import { ChartDateLabels } from './ChartDateLabels'
 import type { LoggedExerciseOption, OneRepMaxPoint } from '../../utils/oneRepMaxHelpers'
 
 type OneRepMaxChartProps = {
@@ -93,11 +92,7 @@ export function OneRepMaxChart({ exercises, selectedExerciseId, onSelectExercise
             {selectedPoint.date.replace(/-/g, '/')}｜推定1RM: {selectedPoint.value}kg
           </p>
         ) : null}
-        <div className="progress-graph__labels">
-          {points.map((point, index) =>
-            shouldShowLabel(index, points.length) ? <span key={point.date}>{formatShortDate(point.date)}</span> : null,
-          )}
-        </div>
+        <ChartDateLabels dates={points.map((point) => point.date)} />
       </>
     )
   }

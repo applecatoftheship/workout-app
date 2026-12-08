@@ -17,10 +17,13 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 10px;
+  gap: 4px 10px;
+  /* 見出しが途中で折れないよう、収まらないときは数値の側を次の行へ送る（2026年12月8日） */
+  flex-wrap: wrap;
 }
 
 .chart-card__title {
+  white-space: nowrap;
   margin: 0;
   font-size: var(--font-size-body);
   font-weight: 600;
@@ -30,7 +33,11 @@
 .chart-card__value-group {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 8px;
+  min-width: 0;
+  margin-left: auto;
 }
 
 .chart-card__value {
@@ -138,6 +145,22 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 日付ラベルを点の真下に置く版（ChartDateLabels、2026年12月8日）。
+   横位置は span の left（%）で決める。 */
+.progress-graph__labels--positioned {
+  display: block;
+  position: relative;
+  height: 1.5em;
+  overflow: visible;
+}
+
+.progress-graph__labels--positioned span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  overflow: visible;
 }
 
 .progress-graph__summary {

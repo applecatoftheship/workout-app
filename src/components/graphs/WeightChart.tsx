@@ -8,12 +8,11 @@ import {
   areaPathFor,
   buildAxisTicks,
   computeScale,
-  formatShortDate,
   pointsFor,
-  shouldShowLabel,
   toDateKey,
   valueToY,
 } from '../../utils/chartHelpers'
+import { ChartDateLabels } from './ChartDateLabels'
 
 type WeightChartProps = {
   // 体重0kg表示バグ対応（2026年9月3日）：体調記録はあるが体重未入力の日を
@@ -163,13 +162,7 @@ export function WeightChart({ periodWeightSeries, periodWeightMA, targetWeight, 
           {selectedMA != null ? ` / 7日平均: ${selectedMA.toFixed(1)}kg` : ''}
         </p>
       ) : null}
-      <div className="progress-graph__labels">
-        {periodWeightSeries.map((point, index) =>
-          shouldShowLabel(index, periodWeightSeries.length) ? (
-            <span key={point.date}>{formatShortDate(point.date)}</span>
-          ) : null,
-        )}
-      </div>
+      <ChartDateLabels dates={periodWeightSeries.map((point) => point.date)} />
       <div className="progress-graph__metrics">
         <div className="progress-graph__metric">
           <span className="progress-graph__metric-label">{lastPoint.isActual ? '本日実測' : '直近実測'}</span>
