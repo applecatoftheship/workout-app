@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   CHART_HEIGHT,
   CHART_WIDTH,
@@ -29,6 +30,8 @@ type TrainingVolumeChartProps = {
 // 「総ボリューム推移（ヒーローグラフ）」。WeightChart.tsxと同じ視覚スタイル
 // （実測=薄い破線、トレンド=太い実線+グラデーションエリア）を踏襲する。
 export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVolume, volumeDiff, lastDrawnDate }: TrainingVolumeChartProps) {
+  // 点を押したときに、その日の値を出す（2026年12月8日。体重・睡眠などのグラフと同じ操作）
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const drawnCount = lastDrawnDate
     ? periodDailyVolume.filter((point) => point.date <= lastDrawnDate).length
     : periodDailyVolume.length
@@ -69,6 +72,9 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
   const ticks = buildAxisTicks(min, range, 0)
   // 描く日が 1 件だけのときは線にならないため、点を必ず出す。
   const showDots = periodDailyVolume.length <= 14 || drawnCount === 1
+  const isLongPeriod = periodDailyVolume.length > 31
+  const selectedIndex = selectedDate ? periodDailyVolume.findIndex((point) => point.date === selectedDate) : -1
+  const selectedPoint = selectedIndex >= 0 && selectedIndex < drawnCount ? periodDailyVolume[selectedIndex] : null
 
   return (
     <div className="progress-graph__chart-wrapper">
@@ -108,11 +114,28 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
           </g>
         ))}
         <path d={areaPath} className="progress-graph__area" fill="url(#volumeAreaGradient)" />
-        <polyline points={actualPoints.join(' ')} fill="none" className="progress-graph__line progress-graph__line--actual" />
+        {/* 日数が多い期間（32日以上）は、日別実測を破線でつなぐと縦線の束になって読めないため、細い棒で描く */}
+        {isLongPeriod ? (
+          actualPoints.map((point, index) => {
+            const [x, y] = point.split(',').map(Number)
+            return periodDailyVolume[index].volume > 0 ? (
+              <line
+                key={`bar-${periodDailyVolume[index].date}`}
+                x1={x}
+                y1={areaBottomY}
+                x2={x}
+                y2={y}
+                className="progress-graph__volume-bar"
+              />
+            ) : null
+          })
+        ) : (
+          <polyline points={actualPoints.join(' ')} fill="none" className="progress-graph__line progress-graph__line--actual" />
+        )}
         <polyline
           points={maPoints.join(' ')}
           fill="none"
-          className="progress-graph__line progress-graph__line--volume progress-graph__line--emphasis"
+          className={`progress-graph__line progress-graph__line--volume ${isLongPeriod ? 'progress-graph__line--thin' : 'progress-graph__line--emphasis'}`}
         />
         {/* 点が多い期間は、点どうしが触れて読めなくなるため線だけにする（2026年12月8日） */}
         {showDots && actualPoints.map((point, index) => {
@@ -124,6 +147,7 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
               cy={cy}
               r="3"
               className="progress-graph__dot progress-graph__dot--actual"
+              onClick={() => setSelectedDate(periodDailyVolume[index].date)}
             />
           )
         })}
@@ -136,6 +160,7 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
               cy={cy}
               r="4"
               className="progress-graph__dot progress-graph__dot--volume progress-graph__dot--emphasis"
+              onClick={() => setSelectedDate(periodDailyVolume[index].date)}
             />
           )
         })}
@@ -150,6 +175,12 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
           7日平均
         </span>
       </div>
+      {selectedPoint ? (
+        <p className="chart-card__tooltip">
+          {selectedPoint.date.replace(/-/g, '/')}｜ボリューム: {Math.round(selectedPoint.volume).toLocaleString()}kg ／ 7日平均:{' '}
+          {Math.round(maValues[selectedIndex]).toLocaleString()}kg
+        </p>
+      ) : null}
       <ChartDateLabels dates={periodDailyVolume.map((point) => point.date)} />
     </div>
   )

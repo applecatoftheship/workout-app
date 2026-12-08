@@ -70,6 +70,9 @@ export function WeightChart({ periodWeightSeries, periodWeightMA, targetWeight, 
 
   const lastPoint = periodWeightSeries[periodWeightSeries.length - 1]
 
+  // 点が多い期間（32日以上）は、点どうしが重なって線が読めないため点を小さくする（2026年12月8日）
+  const isDense = periodWeightSeries.length > 31
+
   return (
     <div className="progress-graph__chart-wrapper">
       <div className="chart-card__header">
@@ -128,7 +131,7 @@ export function WeightChart({ periodWeightSeries, periodWeightMA, targetWeight, 
               key={`actual-${seriesPoint.date}`}
               cx={cx}
               cy={cy}
-              r="3"
+              r={isDense ? '1.5' : '3'}
               className={`progress-graph__dot progress-graph__dot--actual${
                 seriesPoint.isActual ? '' : ' progress-graph__dot--carried'
               }`}
@@ -143,7 +146,7 @@ export function WeightChart({ periodWeightSeries, periodWeightMA, targetWeight, 
               key={`ma-${periodWeightSeries[index].date}`}
               cx={cx}
               cy={cy}
-              r="4"
+              r={isDense ? '2' : '4'}
               className="progress-graph__dot progress-graph__dot--ma-weight progress-graph__dot--emphasis"
               onClick={() => setSelectedDate(periodWeightSeries[index].date)}
             />

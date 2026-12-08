@@ -11,7 +11,8 @@ export function ChartDateLabels({ dates }: { dates: string[] }) {
   if (total > 8) {
     const step = Math.ceil(total / 8)
     const lastRegular = Math.floor((total - 2) / step) * step
-    if (total - 1 - lastRegular < step * 0.75) {
+    // 間隔が通常の刻み（step）より狭いと、幅390pxで文字が重なる（3ヶ月の体重で確認）。
+    if (total - 1 - lastRegular < step) {
       shown[lastRegular] = false
     }
   }

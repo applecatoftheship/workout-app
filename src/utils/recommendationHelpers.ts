@@ -135,11 +135,44 @@ export function recommendDishes(
   }
 }
 
+/** 重量を上げる目安にする回数（前回のいちばん重いセットがこの回数以上なら、次は重量を上げる） */
+export const PROGRESSION_REPS = 10
+/** 重量を上げるときの刻み（kg） */
+export const PROGRESSION_WEIGHT_STEP = 2.5
+/** 重量を上げたときの回数の目安 */
+export const PROGRESSION_RESET_REPS = 8
+
+export type ExerciseSuggestion = {
+  exercise: ExerciseDefinition
+  /** その種目を最後に記録した日の、いちばん重いセット（ウォームアップを除く）。記録が無ければ null */
+  last: { date: DateString; daysAgo: number; weight: number | null; reps: number } | null
+  /** 次の目安。前回の記録が無ければ null */
+  next: { weight: number | null; reps: number; kind: 'addRep' | 'addWeight' } | null
+}
+
 export type TrainingRecommendation = {
   bodyPart: BodyPart
   /** 最後に記録した日から今日までの日数。記録が無ければ null */
   daysSince: number | null
   exercises: ExerciseDefinition[]
+  /** exercises と同じ並びで、前回の記録と次の目安を付けたもの */
+  suggestions: ExerciseSuggestion[]
+  /** 次に間が空いている部位（1件）。無ければ null */
+  nextBodyPart: { bodyPart: BodyPart; daysSince: number | null } | null
+}
+
+/**
+ * 次の目安（ダブルプログレッション方式の簡易版）：
+ * 前回のいちばん重いセットが PROGRESSION_REPS 回以上なら重量を PROGRESSION_WEIGHT_STEP 上げて
+ * PROGRESSION_RESET_REPS 回、そうでなければ同じ重量で 1 回増やす。重量の無い種目（自重）は 1 回増やす。
+ */
+export function suggestNext(last: { weight: number | null; reps: number }): NonNullable<ExerciseSuggestion['next']> {
+  if (last.weight !== null && last.weight > 0 && last.reps >= PROGRESSION_REPS) {
+    // 小数の足し算の誤差（例：8.799999999999999）が表示に出ないよう、小数第2位で丸める
+    const nextWeight = Math.round((last.weight + PROGRESSION_WEIGHT_STEP) * 100) / 100
+    return { weight: nextWeight, reps: PROGRESSION_RESET_REPS, kind: 'addWeight' }
+  }
+  return { weight: last.weight, reps: last.reps + 1, kind: 'addRep' }
 }
 
 /**
@@ -155,11 +188,32 @@ export function recommendTraining(
   const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]))
   const lastDateByPart = new Map<BodyPart, DateString>()
   const lastDateByExercise = new Map<string, DateString>()
+  // 種目ごとの、最後に記録した日のいちばん重いセット（ウォームアップと、回数の無いセットは除く）
+  const lastTopSetByExercise = new Map<string, { date: DateString; weight: number | null; reps: number }>()
 
   for (const log of trainingLogs) {
     if (log.date > today) continue
     for (const item of log.exercises) {
       if (item.sets.length === 0) continue
+      const workSets = item.sets.filter((set) => !set.isWarmup && typeof set.reps === 'number' && set.reps > 0)
+      const previousTop = lastTopSetByExercise.get(item.exerciseId)
+      if (workSets.length > 0 && (!previousTop || log.date >= previousTop.date)) {
+        const top = workSets.reduce((best, set) => {
+          const bestWeight = best.weight ?? 0
+          const weight = set.weight ?? 0
+          return weight > bestWeight || (weight === bestWeight && (set.reps ?? 0) > (best.reps ?? 0)) ? set : best
+        })
+        const candidate = { date: log.date, weight: typeof top.weight === 'number' && top.weight > 0 ? top.weight : null, reps: top.reps as number }
+        // 同じ日に同じ種目の記録が複数あるときは、重いほうを残す
+        if (
+          !previousTop ||
+          log.date > previousTop.date ||
+          (candidate.weight ?? 0) > (previousTop.weight ?? 0) ||
+          ((candidate.weight ?? 0) === (previousTop.weight ?? 0) && candidate.reps > previousTop.reps)
+        ) {
+          lastTopSetByExercise.set(item.exerciseId, candidate)
+        }
+      }
       const definition = item.exercise ?? exerciseById.get(item.exerciseId)
       if (!definition) continue
       const previousPart = lastDateByPart.get(definition.bodyPart)
@@ -191,9 +245,19 @@ export function recommendTraining(
     .filter((exercise) => !lastDateByExercise.has(exercise.id as string))
     .sort((a, b) => a.name.localeCompare(b.name, 'ja'))
 
+  const picked = [...done, ...notDone].slice(0, RECOMMENDATION_COUNT)
+  const suggestions: ExerciseSuggestion[] = picked.map((exercise) => {
+    const top = lastTopSetByExercise.get(exercise.id as string)
+    if (!top) return { exercise, last: null, next: null }
+    return { exercise, last: { ...top, daysAgo: daysBetween(top.date, today) }, next: suggestNext(top) }
+  })
+  const second = ranked[1]
+
   return {
     bodyPart: target.bodyPart,
     daysSince: target.daysSince,
-    exercises: [...done, ...notDone].slice(0, RECOMMENDATION_COUNT),
+    exercises: picked,
+    suggestions,
+    nextBodyPart: second ? { bodyPart: second.bodyPart, daysSince: second.daysSince } : null,
   }
 }

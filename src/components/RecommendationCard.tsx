@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { fetchDishesWithDetails } from '../api/dishes'
 import { fetchExercises } from '../api/trainingLogs'
 import type { Goals } from '../api/goals'
 import { withOfflineCache } from '../offline/offlineCache'
-import { NUTRIENT_LABELS, recommendDishes, recommendTraining } from '../utils/recommendationHelpers'
+import {
+  NUTRIENT_LABELS,
+  PROGRESSION_REPS,
+  PROGRESSION_RESET_REPS,
+  PROGRESSION_WEIGHT_STEP,
+  recommendDishes,
+  recommendTraining,
+} from '../utils/recommendationHelpers'
 import type { DateString, DishWithDetails, ExerciseDefinition, MealLog, TrainingLog } from '../types'
 import './RecommendationCard.css'
 import { SkeletonLines } from './common/Skeleton'
@@ -12,6 +20,11 @@ import { SkeletonLines } from './common/Skeleton'
 // おすすめの料理と種目を表示する（計算は utils/recommendationHelpers.ts）。
 // 料理・種目の一覧は、記録フォームと同じ端末の控え（withOfflineCache）を使うので、
 // オフラインでも最後に読み込めた内容で表示できる。
+
+/** 「60kg×10回」。重量の無い種目（自重）は「10回」 */
+function formatSet(weight: number | null, reps: number) {
+  return weight === null ? `${reps}回` : `${weight}kg×${reps}回`
+}
 
 type RecommendationCardProps = {
   mealLogs: MealLog[]
@@ -37,6 +50,7 @@ export function RecommendationCard({
   const [dishes, setDishes] = useState<DishWithDetails[] | null>(null)
   const [exercises, setExercises] = useState<ExerciseDefinition[] | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
+  const navigate = useNavigate()
 
   useEffect(() => {
     let isMounted = true
@@ -160,14 +174,54 @@ export function RecommendationCard({
                   <p className="recommendation-card__note">この部位の種目が一覧にありません。</p>
                 ) : (
                   <ul className="recommendation-card__list">
-                    {trainingRecommendation.exercises.map((exercise) => (
-                      <li key={exercise.id ?? exercise.name} className="recommendation-card__item">
-                        <span className="recommendation-card__name">{exercise.name}</span>
-                        {exercise.equipmentType ? <span className="recommendation-card__meta">{exercise.equipmentType}</span> : null}
+                    {trainingRecommendation.suggestions.map(({ exercise, last, next }) => (
+                      <li key={exercise.id ?? exercise.name} className="recommendation-card__item recommendation-card__item--stacked">
+                        <span className="recommendation-card__row">
+                          <span className="recommendation-card__name">{exercise.name}</span>
+                          {exercise.equipmentType ? <span className="recommendation-card__meta">{exercise.equipmentType}</span> : null}
+                        </span>
+                        {/* 前回の記録と次の目安（2026年12月8日）：種目名だけでは、何kgで何回やるかが分からなかったため */}
+                        {last && next ? (
+                          <span className="recommendation-card__detail">
+                            <span>
+                              前回 {formatSet(last.weight, last.reps)}（{last.daysAgo === 0 ? '今日' : `${last.daysAgo}日前`}）
+                            </span>
+                            <span className="recommendation-card__next">
+                              目安 <strong className="metric-value">{formatSet(next.weight, next.reps)}</strong>
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="recommendation-card__detail">まだ記録がありません</span>
+                        )}
                       </li>
                     ))}
                   </ul>
                 )}
+                {trainingRecommendation.exercises.length > 0 ? (
+                  <details className="recommendation-card__rule">
+                    <summary>目安の決め方</summary>
+                    前回のいちばん重いセットが{PROGRESSION_REPS}回以上なら、重量を{PROGRESSION_WEIGHT_STEP}kg上げて{PROGRESSION_RESET_REPS}回。
+                    届いていなければ、同じ重量で1回増やします。体調に合わせて調整してください。
+                  </details>
+                ) : null}
+                {trainingRecommendation.nextBodyPart ? (
+                  <p className="recommendation-card__note recommendation-card__note--next">
+                    次に空いている部位：{trainingRecommendation.nextBodyPart.bodyPart}（
+                    {trainingRecommendation.nextBodyPart.daysSince === null
+                      ? '記録なし'
+                      : trainingRecommendation.nextBodyPart.daysSince === 0
+                        ? '今日やった'
+                        : `${trainingRecommendation.nextBodyPart.daysSince}日空き`}
+                    ）
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  className="detail-link recommendation-card__record-link"
+                  onClick={() => navigate(`/calendar?date=${todayString}&tab=training`)}
+                >
+                  今日のトレーニングを記録する →
+                </button>
               </>
             )}
           </div>

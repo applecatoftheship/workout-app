@@ -45,6 +45,9 @@ export function FatigueChart({ periodFatigueSeries, periodFatigueMA }: FatigueCh
   const selectedPoint = selectedDate ? periodFatigueSeries.find((point) => point.date === selectedDate) : null
   const selectedMA = selectedDate ? maByDate.get(selectedDate) : null
 
+  // 点が多い期間（32日以上）は、点どうしが重なって線が読めないため点を小さくする（2026年12月8日）
+  const isDense = periodFatigueSeries.length > 31
+
   return (
     <div className="progress-graph__chart-wrapper">
       <div className="chart-card__header">
@@ -87,7 +90,7 @@ export function FatigueChart({ periodFatigueSeries, periodFatigueMA }: FatigueCh
               key={`actual-${seriesPoint.date}`}
               cx={cx}
               cy={cy}
-              r="3"
+              r={isDense ? '1.5' : '3'}
               className={`progress-graph__dot progress-graph__dot--actual${
                 seriesPoint.isActual ? '' : ' progress-graph__dot--carried'
               }`}
@@ -102,7 +105,7 @@ export function FatigueChart({ periodFatigueSeries, periodFatigueMA }: FatigueCh
               key={`ma-${periodFatigueSeries[index].date}`}
               cx={cx}
               cy={cy}
-              r="4"
+              r={isDense ? '2' : '4'}
               className="progress-graph__dot progress-graph__dot--ma-fatigue progress-graph__dot--emphasis"
               onClick={() => setSelectedDate(periodFatigueSeries[index].date)}
             />

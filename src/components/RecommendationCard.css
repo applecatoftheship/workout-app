@@ -49,3 +49,58 @@
   font-size: var(--font-size-caption);
   color: var(--color-text-secondary);
 }
+
+/* 種目ごとの前回の記録と次の目安（2026年12月8日） */
+.recommendation-card__item--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.recommendation-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.recommendation-card__detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+.recommendation-card__next {
+  color: var(--color-text-secondary);
+}
+
+.recommendation-card__next strong {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body-sm);
+}
+
+.recommendation-card__rule {
+  margin: 4px 0 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.recommendation-card__rule summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  /* 押せる範囲を確保する */
+  padding: 9px 0;
+}
+
+.recommendation-card__note--next {
+  margin: 4px 0 0;
+}
+
+.recommendation-card__record-link {
+  min-height: 44px;
+}

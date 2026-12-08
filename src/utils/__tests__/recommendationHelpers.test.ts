@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Goals } from '../../api/goals'
 import type { DishWithDetails, ExerciseDefinition, MealLog, TrainingLog } from '../../types'
-import { recommendDishes, recommendTraining } from '../recommendationHelpers'
+import { recommendDishes, recommendTraining, suggestNext } from '../recommendationHelpers'
 
 const goals: Goals = {
   yearMonth: '2026-11',
@@ -124,5 +124,58 @@ describe('recommendTraining', () => {
     withEmptySets.exercises[0].sets = []
     const logs = [withEmptySets, training('2026-11-04', ['bench', 'deadlift', 'squat', 'press', 'curl'])]
     expect(recommendTraining(logs, exercises, '2026-11-06')).toMatchObject({ bodyPart: '腹', daysSince: null })
+  })
+})
+
+describe('おすすめ種目の前回の記録と次の目安', () => {
+  it('suggestNext：10回以上なら重量を2.5kg上げて8回、届いていなければ同じ重量で1回増やす', () => {
+    expect(suggestNext({ weight: 40, reps: 10 })).toEqual({ weight: 42.5, reps: 8, kind: 'addWeight' })
+    expect(suggestNext({ weight: 40, reps: 9 })).toEqual({ weight: 40, reps: 10, kind: 'addRep' })
+  })
+
+  it('suggestNext：小数の重量でも、足した結果に誤差が出ない', () => {
+    expect(suggestNext({ weight: 6.3, reps: 12 }).weight).toBe(8.8)
+    expect(suggestNext({ weight: 0.1, reps: 10 }).weight).toBe(2.6)
+  })
+
+  it('suggestNext：重量の無い種目（自重）は回数だけ増やす', () => {
+    expect(suggestNext({ weight: null, reps: 15 })).toEqual({ weight: null, reps: 16, kind: 'addRep' })
+  })
+
+  it('最後に記録した日の、ウォームアップを除いたいちばん重いセットを前回の記録にする', () => {
+    const old = training('2026-10-20', ['squat'])
+    old.exercises[0].sets = [{ setNumber: 1, weight: 100, reps: 5, isWarmup: false }]
+    const latest = training('2026-10-25', ['squat'])
+    latest.exercises[0].sets = [
+      { setNumber: 1, weight: 90, reps: 5, isWarmup: true },
+      { setNumber: 2, weight: 80, reps: 8, isWarmup: false },
+      { setNumber: 3, weight: 80, reps: 9, isWarmup: false },
+      { setNumber: 4, weight: 70, reps: 12, isWarmup: false },
+    ]
+    // 記録の順番が新しい→古いでも、新しい日の記録を使う
+    const logs = [latest, old, training('2026-11-05', ['bench', 'deadlift', 'press', 'curl', 'crunch'])]
+    const result = recommendTraining(logs, exercises, '2026-11-06')
+    expect(result?.bodyPart).toBe('脚')
+    const squat = result?.suggestions.find((item) => item.exercise.name === 'スクワット')
+    expect(squat?.last).toEqual({ date: '2026-10-25', daysAgo: 12, weight: 80, reps: 9 })
+    expect(squat?.next).toEqual({ weight: 80, reps: 10, kind: 'addRep' })
+  })
+
+  it('やったことの無い種目は、前回も目安も null', () => {
+    const logs = [training('2026-10-20', ['squat']), training('2026-11-05', ['bench', 'deadlift', 'press', 'curl', 'crunch'])]
+    const result = recommendTraining(logs, exercises, '2026-11-06')
+    const lunge = result?.suggestions.find((item) => item.exercise.name === 'ランジ')
+    expect(lunge).toMatchObject({ last: null, next: null })
+  })
+
+  it('suggestions は exercises と同じ並びで、次に空いている部位も返す', () => {
+    const logs = [
+      training('2026-10-20', ['squat']),
+      training('2026-10-28', ['press']),
+      training('2026-11-05', ['bench', 'deadlift', 'curl', 'crunch']),
+    ]
+    const result = recommendTraining(logs, exercises, '2026-11-06')
+    expect(result?.suggestions.map((item) => item.exercise.name)).toEqual(result?.exercises.map((e) => e.name))
+    expect(result?.nextBodyPart).toEqual({ bodyPart: '肩', daysSince: 9 })
   })
 })

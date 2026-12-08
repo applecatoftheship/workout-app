@@ -317,6 +317,17 @@
   stroke-dasharray: 4 3;
 }
 
+/* 総ボリューム推移：日数が多い期間の日別実測（細い棒）と、細めの線（2026年12月8日） */
+.progress-graph__volume-bar {
+  stroke: var(--color-actual-line);
+  stroke-width: 1.5;
+  stroke-opacity: 0.35;
+}
+
+.progress-graph__line--thin {
+  stroke-width: 2;
+}
+
 .progress-graph__dot--actual {
   fill: var(--color-actual-line);
   fill-opacity: 0.4;
