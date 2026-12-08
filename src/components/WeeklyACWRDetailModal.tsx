@@ -116,7 +116,7 @@ export function WeeklyACWRDetailModal({ seriesPoints, chronicDaysAvailable, days
 
   const bandY = (value: number) => valueToY(value, ACWR_AXIS_MIN, ACWR_AXIS_RANGE)
   const bands = [
-    { from: 0, to: 0.8, tone: 'danger' },
+    { from: 0, to: 0.8, tone: 'data' },
     { from: 0.8, to: 1.3, tone: 'good' },
     { from: 1.3, to: 1.5, tone: 'warning' },
     { from: 1.5, to: 2.0, tone: 'danger' },

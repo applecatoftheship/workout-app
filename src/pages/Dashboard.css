@@ -254,8 +254,13 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 34px;
-  height: 34px;
+  /* 2026年12月8日：予定・実績の絵文字が日付に重なっていたため、絵文字を
+     セル内の専用の行（.week-strip__icons）に置く。高さは絵文字の有無で
+     変わらないよう固定し、押せる範囲の高さを 44px 以上にする（幅は列の幅まで、最大 44px）。 */
+  width: 100%;
+  max-width: 44px;
+  min-height: 58px;
+  padding: 5px 0 4px;
   margin: 0 auto;
   border: 0;
   border-radius: 10px;
@@ -294,8 +299,8 @@
 }
 
 .week-strip__icons {
-  position: absolute;
-  bottom: -6px;
+  min-height: 14px;
+  margin-top: 2px;
   display: flex;
   flex-direction: row;
   align-items: center;

@@ -103,6 +103,10 @@
   fill: var(--color-success-soft);
 }
 
+.weekly-acwr-detail__band--data {
+  fill: var(--color-data-soft);
+}
+
 .weekly-acwr-detail__band--warning {
   fill: var(--color-warning-soft);
 }

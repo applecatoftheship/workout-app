@@ -1,14 +1,17 @@
 import {
   CHART_HEIGHT,
   CHART_WIDTH,
+  DISPLAY_HEIGHT,
   MARGIN_LEFT,
   MARGIN_RIGHT,
+  MARGIN_TOP,
   areaPathFor,
   buildAxisTicks,
   computeScale,
   formatShortDate,
   pointsFor,
   shouldShowLabel,
+  valueToX,
 } from '../../utils/chartHelpers'
 
 type DailyVolumePoint = { date: string; volume: number }
@@ -18,13 +21,19 @@ type TrainingVolumeChartProps = {
   periodVolumeMA: DailyVolumePoint[]
   totalVolume: number
   volumeDiff: number | null
+  // この日より先の日は、線と点を描かない（横軸と日付のラベルは期間全体のまま）。
+  // 期間「1週間」「1ヶ月」は今日より先の日を含むため、未来の日が 0kg に見えるのを防ぐ。
+  lastDrawnDate?: string
 }
 
 // 進捗グラフ：トレーニング画面 全面刷新v2（2026年8月18日）のセクション1
 // 「総ボリューム推移（ヒーローグラフ）」。WeightChart.tsxと同じ視覚スタイル
 // （実測=薄い破線、トレンド=太い実線+グラデーションエリア）を踏襲する。
-export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVolume, volumeDiff }: TrainingVolumeChartProps) {
-  if (periodDailyVolume.length === 0) {
+export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVolume, volumeDiff, lastDrawnDate }: TrainingVolumeChartProps) {
+  const drawnCount = lastDrawnDate
+    ? periodDailyVolume.filter((point) => point.date <= lastDrawnDate).length
+    : periodDailyVolume.length
+  if (periodDailyVolume.length === 0 || drawnCount === 0) {
     return (
       <div className="progress-graph__chart-wrapper">
         <h3 className="chart-card__title">総ボリューム推移</h3>
@@ -44,13 +53,20 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
   // なり得る。総ボリュームは負の値を取り得ない指標のため、上限はそのままに
   // 下限のみ0でクランプする（computeScale自体は他のグラフ（体重・睡眠・疲労度）
   // でも使われている共通ロジックのため無変更）。
-  const { min: rawMin, range: rawRange } = computeScale([...actualValues, ...maValues])
+  const { min: rawMin, range: rawRange } = computeScale([...actualValues.slice(0, drawnCount), ...maValues.slice(0, drawnCount)])
   const chartTop = rawMin + rawRange
   const min = Math.max(0, rawMin)
   const range = chartTop - min
-  const actualPoints = pointsFor(actualValues, min, range)
-  const maPoints = pointsFor(maValues, min, range)
-  const areaPath = areaPathFor(maValues, min, range)
+  // x の位置は期間全体の日数で決め（日付のラベルと合わせる）、描くのは drawnCount 個まで。
+  const actualPoints = pointsFor(actualValues, min, range).slice(0, drawnCount)
+  const maPoints = pointsFor(maValues, min, range).slice(0, drawnCount)
+  const areaBottomY = MARGIN_TOP + DISPLAY_HEIGHT
+  const areaPath =
+    drawnCount === periodDailyVolume.length
+      ? areaPathFor(maValues, min, range)
+      : drawnCount > 0
+        ? `M ${valueToX(0, periodDailyVolume.length)},${areaBottomY} L ${maPoints.join(' L ')} L ${valueToX(drawnCount - 1, periodDailyVolume.length)},${areaBottomY} Z`
+        : ''
   const ticks = buildAxisTicks(min, range, 0)
 
   return (

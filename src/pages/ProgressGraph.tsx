@@ -433,6 +433,7 @@ export function ProgressGraph({
             />
             <TrainingVolumeChart
               periodDailyVolume={periodTrainingDays}
+              lastDrawnDate={toDateKey(today)}
               periodVolumeMA={periodVolumeMA}
               totalVolume={totalVolume}
               volumeDiff={volumeDiff}
