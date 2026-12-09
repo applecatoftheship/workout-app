@@ -22,6 +22,9 @@ import {
   resolveSleepHoursOnOrBefore,
   resolveWeightOnOrBefore,
   shouldShowLabel,
+  bucketDailyVolume,
+  computeNiceScale,
+  formatAxisAmount,
   toDateKey,
   TREND_DIRECTION,
   valueToX,
@@ -458,5 +461,92 @@ describe('buildAxisTicks', () => {
     expect(ticks).toHaveLength(4)
     expect(Number(ticks[ticks.length - 1].label)).toBeCloseTo(10)
     expect(Number(ticks[0].label)).toBeCloseTo(30)
+  })
+})
+
+describe('computeNiceScale（切りのよい目盛り）', () => {
+  it('範囲を3等分した目盛りが切りのよい数字になり、データ全体を含む', () => {
+    expect(computeNiceScale([69.8, 71.9])).toEqual({ min: 69, range: 3 })
+    expect(computeNiceScale([0, 100, 115])).toEqual({ min: 0, range: 150 })
+    expect(computeNiceScale([1, 5, 2.6])).toEqual({ min: 0, range: 6 })
+  })
+
+  it('floorZero は下限を 0 にする', () => {
+    expect(computeNiceScale([2100, 5386], { floorZero: true })).toEqual({ min: 0, range: 6000 })
+    expect(computeNiceScale([0, 0], { floorZero: true })).toEqual({ min: 0, range: 1.5 })
+  })
+
+  it('decimals を渡すと、その桁で表せない刻み（1桁表示で 0.25 など）を選ばない', () => {
+    // 幅 0.7：decimals なしなら刻み 0.25、1桁なら 0.5
+    expect(computeNiceScale([71.0, 71.7])).toEqual({ min: 71, range: 0.75 })
+    expect(computeNiceScale([71.0, 71.7], { decimals: 1 })).toEqual({ min: 71, range: 1.5 })
+    // 幅がとても小さくても、刻みは 0.1 より細かくしない
+    expect(computeNiceScale([70.0, 70.05], { decimals: 1 })).toEqual({ min: 70, range: 0.3 })
+    // 0桁なら刻みは整数
+    expect(computeNiceScale([500, 507], { decimals: 0 })).toEqual({ min: 500, range: 15 })
+  })
+
+  it('値が1つでも幅が 0 にならない', () => {
+    const scale = computeNiceScale([70])
+    expect(scale.range).toBeGreaterThan(0)
+    expect(scale.min).toBeLessThanOrEqual(70)
+    expect(scale.min + scale.range).toBeGreaterThanOrEqual(70)
+  })
+
+  it('さまざまな範囲で、下限以上・上限以下にデータが収まる', () => {
+    for (const [low, high] of [[0.31, 0.94], [57, 103.5], [980, 21222], [6.3, 6.31], [-15, 115]]) {
+      const { min, range } = computeNiceScale([low, high])
+      expect(min).toBeLessThanOrEqual(low)
+      expect(min + range).toBeGreaterThanOrEqual(high)
+    }
+  })
+})
+
+describe('formatAxisAmount', () => {
+  it('1万未満は3桁区切り、1万以上は万で表す', () => {
+    expect(formatAxisAmount(2000)).toBe('2,000')
+    expect(formatAxisAmount(15000)).toBe('1.5万')
+    expect(formatAxisAmount(0)).toBe('0')
+    // 軸の最大値が1万以上なら、1万未満の目盛りも万で表す
+    expect(formatAxisAmount(5000, 15000)).toBe('0.5万')
+    expect(formatAxisAmount(0, 15000)).toBe('0')
+  })
+})
+
+describe('bucketDailyVolume（棒グラフ用のまとまり）', () => {
+  const days = (start: string, count: number, volume = 100) =>
+    Array.from({ length: count }, (_, index) => {
+      const date = new Date(`${start}T00:00:00Z`)
+      date.setUTCDate(date.getUTCDate() + index)
+      return { date: date.toISOString().slice(0, 10), volume }
+    })
+
+  it('14日以下は1日ごと。今日より先の日は合計に入れず、途中にする', () => {
+    const buckets = bucketDailyVolume(days('2026-12-06', 7), '2026-12-08')
+    expect(buckets).toHaveLength(7)
+    expect(buckets[2]).toEqual({ start: '2026-12-08', end: '2026-12-08', volume: 100, inProgress: false })
+    expect(buckets[3]).toEqual({ start: '2026-12-09', end: '2026-12-09', volume: 0, inProgress: true })
+  })
+
+  it('15〜120日は先頭から7日ごと。今日を含むまとまりは今日までの合計で、途中にする', () => {
+    const buckets = bucketDailyVolume(days('2026-12-01', 31), '2026-12-10')
+    expect(buckets.map((bucket) => bucket.start)).toEqual(['2026-12-01', '2026-12-08', '2026-12-15', '2026-12-22', '2026-12-29'])
+    expect(buckets[0]).toEqual({ start: '2026-12-01', end: '2026-12-07', volume: 700, inProgress: false })
+    expect(buckets[1]).toEqual({ start: '2026-12-08', end: '2026-12-14', volume: 300, inProgress: true })
+    expect(buckets[2].volume).toBe(0)
+  })
+
+  it('7日に満たない最後のまとまりは途中にする', () => {
+    const buckets = bucketDailyVolume(days('2026-09-10', 90), '2026-12-08')
+    expect(buckets).toHaveLength(13)
+    expect(buckets[11].inProgress).toBe(false)
+    expect(buckets[12]).toMatchObject({ start: '2026-12-03', end: '2026-12-08', volume: 600, inProgress: true })
+  })
+
+  it('121日以上は暦の月ごと。月末まで無い最後の月は途中にする', () => {
+    const buckets = bucketDailyVolume(days('2026-07-15', 147), '2026-12-08')
+    expect(buckets.map((bucket) => bucket.start)).toEqual(['2026-07-15', '2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01'])
+    expect(buckets[1]).toEqual({ start: '2026-08-01', end: '2026-08-31', volume: 3100, inProgress: false })
+    expect(buckets[5]).toMatchObject({ end: '2026-12-08', volume: 800, inProgress: true })
   })
 })

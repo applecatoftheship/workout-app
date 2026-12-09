@@ -4,7 +4,8 @@ import { CHART_WIDTH, formatShortDate, shouldShowLabel, valueToX } from '../../u
 // 以前は等幅の列の中央に置いていたため、点の真下から 10px 以上ずれていた。
 // 点と同じ式（valueToX）で横位置を決め、点の真下に置く。
 // dates は昇順で、グラフの点と同じ個数・同じ並びで渡すこと。
-export function ChartDateLabels({ dates }: { dates: string[] }) {
+// xs（viewBox の x 座標）と labels を渡すと、その位置にその文字を置く（棒グラフは点と位置の式が違うため）。
+export function ChartDateLabels({ dates, xs, labels }: { dates: string[]; xs?: number[]; labels?: string[] }) {
   const total = dates.length
   const shown = dates.map((_, index) => shouldShowLabel(index, total))
   // 間引いたとき、最後の日付とその手前のラベルが近すぎると重なるため、手前を外す。
@@ -21,8 +22,8 @@ export function ChartDateLabels({ dates }: { dates: string[] }) {
     <div className="progress-graph__labels progress-graph__labels--positioned">
       {dates.map((date, index) =>
         shown[index] ? (
-          <span key={`${date}-${index}`} style={{ left: `${(valueToX(index, total) / CHART_WIDTH) * 100}%` }}>
-            {formatShortDate(date)}
+          <span key={`${date}-${index}`} style={{ left: `${((xs ? xs[index] : valueToX(index, total)) / CHART_WIDTH) * 100}%` }}>
+            {labels ? labels[index] : formatShortDate(date)}
           </span>
         ) : null,
       )}

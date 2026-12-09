@@ -7,11 +7,12 @@ import {
   MARGIN_RIGHT,
   areaPathFor,
   buildAxisTicks,
-  computeScale,
+  computeNiceScale,
   pointsFor,
   valueToY,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
+import { ChartHitColumns } from './ChartHitColumns'
 
 type SleepChartProps = {
   // 睡眠時間0時間表示バグ対応（Phase 1-2、2026年9月14日。WeightChart.tsxの
@@ -35,7 +36,7 @@ export function SleepChart({ periodSleepSeries, periodSleepMA, targetSleepHours 
   const sleepValues = periodSleepSeries.map((point) => point.sleepHours)
   const maValues = periodSleepSeries.map((point) => maByDate.get(point.date) ?? point.sleepHours)
 
-  const { min, range } = computeScale([...sleepValues, ...maValues, targetSleepHours])
+  const { min, range } = computeNiceScale([...sleepValues, ...maValues, targetSleepHours], { decimals: 1 })
   const actualPoints = pointsFor(sleepValues, min, range)
   const maPoints = pointsFor(maValues, min, range)
   const areaPath = areaPathFor(maValues, min, range)
@@ -122,7 +123,14 @@ export function SleepChart({ periodSleepSeries, periodSleepMA, targetSleepHours 
             />
           )
         })}
+        <ChartHitColumns
+          count={periodSleepSeries.length}
+          selectedIndex={periodSleepSeries.findIndex((point) => point.date === selectedDate)}
+          onSelect={(index) => setSelectedDate(periodSleepSeries[index].date)}
+          labelFor={(index) => `${periodSleepSeries[index].date}の値を表示`}
+        />
       </svg>
+      <ChartDateLabels dates={periodSleepSeries.map((point) => point.date)} />
       <div className="progress-graph__legend">
         <span className="progress-graph__legend-item"><span className="progress-graph__legend-dot progress-graph__legend-dot--actual" />実測</span>
         <span className="progress-graph__legend-item"><span className="progress-graph__legend-dot progress-graph__legend-dot--ma-sleep" />7日移動平均</span>
@@ -134,7 +142,6 @@ export function SleepChart({ periodSleepSeries, periodSleepMA, targetSleepHours 
           {selectedMA != null ? ` / 7日平均: ${selectedMA.toFixed(1)}時間` : ''}
         </p>
       ) : null}
-      <ChartDateLabels dates={periodSleepSeries.map((point) => point.date)} />
     </div>
   )
 }

@@ -7,10 +7,11 @@ import {
   MARGIN_RIGHT,
   areaPathFor,
   buildAxisTicks,
-  computeScale,
+  computeNiceScale,
   pointsFor,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
+import { ChartHitColumns } from './ChartHitColumns'
 
 type FatigueChartProps = {
   // 疲労度0値表示バグ対応（Phase 1-2、2026年9月14日。WeightChart.tsxの
@@ -33,7 +34,7 @@ export function FatigueChart({ periodFatigueSeries, periodFatigueMA }: FatigueCh
   const fatigueValues = periodFatigueSeries.map((point) => point.fatigue)
   const maValues = periodFatigueSeries.map((point) => maByDate.get(point.date) ?? point.fatigue)
 
-  const { min, range } = computeScale([1, 5, ...fatigueValues, ...maValues])
+  const { min, range } = computeNiceScale([1, 5, ...fatigueValues, ...maValues], { decimals: 0 })
   const actualPoints = pointsFor(fatigueValues, min, range)
   const maPoints = pointsFor(maValues, min, range)
   const areaPath = areaPathFor(maValues, min, range)
@@ -111,7 +112,14 @@ export function FatigueChart({ periodFatigueSeries, periodFatigueMA }: FatigueCh
             />
           )
         })}
+        <ChartHitColumns
+          count={periodFatigueSeries.length}
+          selectedIndex={periodFatigueSeries.findIndex((point) => point.date === selectedDate)}
+          onSelect={(index) => setSelectedDate(periodFatigueSeries[index].date)}
+          labelFor={(index) => `${periodFatigueSeries[index].date}の値を表示`}
+        />
       </svg>
+      <ChartDateLabels dates={periodFatigueSeries.map((point) => point.date)} />
       <div className="progress-graph__legend">
         <span className="progress-graph__legend-item"><span className="progress-graph__legend-dot progress-graph__legend-dot--actual" />実測</span>
         <span className="progress-graph__legend-item"><span className="progress-graph__legend-dot progress-graph__legend-dot--ma-fatigue" />7日移動平均</span>
@@ -122,7 +130,6 @@ export function FatigueChart({ periodFatigueSeries, periodFatigueMA }: FatigueCh
           {selectedMA != null ? ` / 7日平均: ${selectedMA.toFixed(1)}/5` : ''}
         </p>
       ) : null}
-      <ChartDateLabels dates={periodFatigueSeries.map((point) => point.date)} />
     </div>
   )
 }

@@ -3,14 +3,14 @@ import {
   CHART_HEIGHT,
   CHART_WIDTH,
   DISPLAY_HEIGHT,
+  DISPLAY_WIDTH,
   MARGIN_LEFT,
   MARGIN_RIGHT,
   MARGIN_TOP,
-  areaPathFor,
-  buildAxisTicks,
-  computeScale,
-  pointsFor,
-  valueToX,
+  bucketDailyVolume,
+  computeNiceScale,
+  formatAxisAmount,
+  valueToY,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
 
@@ -18,24 +18,30 @@ type DailyVolumePoint = { date: string; volume: number }
 
 type TrainingVolumeChartProps = {
   periodDailyVolume: DailyVolumePoint[]
-  periodVolumeMA: DailyVolumePoint[]
   totalVolume: number
   volumeDiff: number | null
-  // この日より先の日は、線と点を描かない（横軸と日付のラベルは期間全体のまま）。
-  // 期間「1週間」「1ヶ月」は今日より先の日を含むため、未来の日が 0kg に見えるのを防ぐ。
-  lastDrawnDate?: string
+  /** 今日（YYYY-MM-DD）。これより先の日は合計に入れず、そのまとまりを「途中」として薄く描く */
+  today: string
 }
 
-// 進捗グラフ：トレーニング画面 全面刷新v2（2026年8月18日）のセクション1
-// 「総ボリューム推移（ヒーローグラフ）」。WeightChart.tsxと同じ視覚スタイル
-// （実測=薄い破線、トレンド=太い実線+グラデーションエリア）を踏襲する。
-export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVolume, volumeDiff, lastDrawnDate }: TrainingVolumeChartProps) {
-  // 点を押したときに、その日の値を出す（2026年12月8日。体重・睡眠などのグラフと同じ操作）
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
-  const drawnCount = lastDrawnDate
-    ? periodDailyVolume.filter((point) => point.date <= lastDrawnDate).length
-    : periodDailyVolume.length
-  if (periodDailyVolume.length === 0 || drawnCount === 0) {
+function shortDate(date: string) {
+  return `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`
+}
+
+// 総ボリューム推移（2026年12月9日に作り直し）。
+// 以前は「日別実測の折れ線＋7日平均の折れ線」だったが、トレーニングは毎日するものではなく、
+// 休んだ日の 0kg と結んだ折れ線はギザギザになって増減が読めなかった。
+// 量の比較は棒が向くため、1 日ごと（14 日以下）・7 日ごと（120 日以下）・月ごと（それ以上）の棒にした。
+// 棒を押すと、下の行にそのまとまりの期間と合計を出す（何も押していないときは最新のまとまり）。
+export function TrainingVolumeChart({ periodDailyVolume, totalVolume, volumeDiff, today }: TrainingVolumeChartProps) {
+  const [selectedStart, setSelectedStart] = useState<string | null>(null)
+
+  const buckets = bucketDailyVolume(periodDailyVolume, today)
+  const startedBuckets = buckets.filter((bucket) => bucket.start <= today)
+
+  // 期間のボリュームがすべて 0kg のときも、空のグラフ（目盛りだけ）ではなく記録なしの表示にする
+  const hasVolume = buckets.some((bucket) => bucket.volume > 0)
+  if (periodDailyVolume.length === 0 || startedBuckets.length === 0 || !hasVolume) {
     return (
       <div className="progress-graph__chart-wrapper">
         <h3 className="chart-card__title">総ボリューム推移</h3>
@@ -44,37 +50,27 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
     )
   }
 
-  const maByDate = new Map(periodVolumeMA.map((point) => [point.date, point.volume]))
-  const actualValues = periodDailyVolume.map((point) => point.volume)
-  // 移動平均側にその日の値がない場合（履歴の起点付近等）は実測値でフォールバックし、
-  // 線が途切れないようにする（WeightChart.tsxと同じ扱い）。
-  const maValues = periodDailyVolume.map((point) => maByDate.get(point.date) ?? point.volume)
+  const { min, range } = computeNiceScale(
+    buckets.map((bucket) => bucket.volume),
+    { floorZero: true, decimals: 0 },
+  )
+  const tickValues = [0, 1, 2, 3].map((step) => min + (range / 3) * step)
+  const baseY = MARGIN_TOP + DISPLAY_HEIGHT
+  const band = DISPLAY_WIDTH / buckets.length
+  // 棒は帯いっぱいに広げず、最大 24 まで（すき間を残す）
+  const barWidth = Math.max(2, Math.min(24, band - 2))
+  const centerX = (index: number) => MARGIN_LEFT + band * (index + 0.5)
 
-  // UI/UXレビュー修正 項目3（2026年8月25日）：computeScaleは値の変動幅に応じて
-  // 上下にパディングを取るため、休養日（0kg）を含む期間では下限がマイナスに
-  // なり得る。総ボリュームは負の値を取り得ない指標のため、上限はそのままに
-  // 下限のみ0でクランプする（computeScale自体は他のグラフ（体重・睡眠・疲労度）
-  // でも使われている共通ロジックのため無変更）。
-  const { min: rawMin, range: rawRange } = computeScale([...actualValues.slice(0, drawnCount), ...maValues.slice(0, drawnCount)])
-  const chartTop = rawMin + rawRange
-  const min = Math.max(0, rawMin)
-  const range = chartTop - min
-  // x の位置は期間全体の日数で決め（日付のラベルと合わせる）、描くのは drawnCount 個まで。
-  const actualPoints = pointsFor(actualValues, min, range).slice(0, drawnCount)
-  const maPoints = pointsFor(maValues, min, range).slice(0, drawnCount)
-  const areaBottomY = MARGIN_TOP + DISPLAY_HEIGHT
-  const areaPath =
-    drawnCount === periodDailyVolume.length
-      ? areaPathFor(maValues, min, range)
-      : drawnCount > 0
-        ? `M ${valueToX(0, periodDailyVolume.length)},${areaBottomY} L ${maPoints.join(' L ')} L ${valueToX(drawnCount - 1, periodDailyVolume.length)},${areaBottomY} Z`
-        : ''
-  const ticks = buildAxisTicks(min, range, 0)
-  // 描く日が 1 件だけのときは線にならないため、点を必ず出す。
-  const showDots = periodDailyVolume.length <= 14 || drawnCount === 1
-  const isLongPeriod = periodDailyVolume.length > 31
-  const selectedIndex = selectedDate ? periodDailyVolume.findIndex((point) => point.date === selectedDate) : -1
-  const selectedPoint = selectedIndex >= 0 && selectedIndex < drawnCount ? periodDailyVolume[selectedIndex] : null
+  // 何も押していないときは、記録のあるいちばん新しいまとまりを選んでおく（無ければいちばん新しいまとまり）
+  const latestStarted =
+    [...startedBuckets].reverse().find((bucket) => bucket.volume > 0) ?? startedBuckets[startedBuckets.length - 1]
+  const selected = buckets.find((bucket) => bucket.start === selectedStart && bucket.start <= today) ?? latestStarted
+  const isDaily = periodDailyVolume.length <= 14
+  const isMonthly = periodDailyVolume.length > 120
+  const unitLabel = isDaily ? '1日ごと' : isMonthly ? '月ごと' : '7日ごと'
+  const rangeLabel = (bucket: { start: string; end: string }) =>
+    bucket.start === bucket.end ? shortDate(bucket.start) : `${shortDate(bucket.start)}〜${shortDate(bucket.end)}`
+  const labels = buckets.map((bucket) => (isMonthly ? `${Number(bucket.start.slice(5, 7))}月` : shortDate(bucket.start)))
 
   return (
     <div className="progress-graph__chart-wrapper">
@@ -82,7 +78,7 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
         <h3 className="chart-card__title">総ボリューム推移</h3>
         <div className="chart-card__value-group">
           <span className="chart-card__value metric-value">
-            {Math.round(totalVolume)}
+            {Math.round(totalVolume).toLocaleString('ja-JP')}
             <span className="chart-card__value-unit">kg</span>
           </span>
           {volumeDiff != null ? (
@@ -91,97 +87,93 @@ export function TrainingVolumeChart({ periodDailyVolume, periodVolumeMA, totalVo
                 volumeDiff > 0 ? 'trend-badge--good' : volumeDiff < 0 ? 'trend-badge--alert' : 'trend-badge--neutral'
               }`}
             >
-              {volumeDiff > 0 ? '+' : ''}
-              {Math.round(volumeDiff)}kg
+              前の同じ日数比 {volumeDiff > 0 ? '+' : ''}
+              {Math.round(volumeDiff).toLocaleString('ja-JP')}kg
             </span>
           ) : null}
         </div>
       </div>
 
-      <svg viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} className="progress-graph__svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="volumeAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {ticks.map((tick) => (
-          <g key={tick.y}>
-            <line x1={MARGIN_LEFT} y1={tick.y} x2={CHART_WIDTH - MARGIN_RIGHT} y2={tick.y} className="progress-graph__gridline" />
-            <text x={MARGIN_LEFT - 6} y={tick.y + 3} className="progress-graph__axis-label" textAnchor="end">
-              {tick.label}
-            </text>
-          </g>
-        ))}
-        <path d={areaPath} className="progress-graph__area" fill="url(#volumeAreaGradient)" />
-        {/* 日数が多い期間（32日以上）は、日別実測を破線でつなぐと縦線の束になって読めないため、細い棒で描く */}
-        {isLongPeriod ? (
-          actualPoints.map((point, index) => {
-            const [x, y] = point.split(',').map(Number)
-            return periodDailyVolume[index].volume > 0 ? (
-              <line
-                key={`bar-${periodDailyVolume[index].date}`}
-                x1={x}
-                y1={areaBottomY}
-                x2={x}
-                y2={y}
-                className="progress-graph__volume-bar"
-              />
-            ) : null
-          })
-        ) : (
-          <polyline points={actualPoints.join(' ')} fill="none" className="progress-graph__line progress-graph__line--actual" />
+      <svg
+        viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+        className="progress-graph__svg"
+        role="img"
+        aria-label={`総ボリュームの棒グラフ（${unitLabel}）`}
+      >
+        {tickValues.map((value) => {
+          const y = valueToY(value, min, range)
+          return (
+            <g key={value}>
+              <line x1={MARGIN_LEFT} y1={y} x2={CHART_WIDTH - MARGIN_RIGHT} y2={y} className="progress-graph__gridline" />
+              <text x={MARGIN_LEFT - 6} y={y + 3} className="progress-graph__axis-label" textAnchor="end">
+                {formatAxisAmount(value, min + range)}
+              </text>
+            </g>
+          )
+        })}
+        {/* 選んだまとまりの帯：0kg で棒が無いまとまりを押したときも、どこを選んだかが分かるようにする */}
+        {buckets.map((bucket, index) =>
+          bucket.start === selected.start ? (
+            <rect
+              key={`selected-${bucket.start}`}
+              x={MARGIN_LEFT + band * index}
+              y={MARGIN_TOP}
+              width={band}
+              height={DISPLAY_HEIGHT}
+              className="progress-graph__selected-band"
+            />
+          ) : null,
         )}
-        <polyline
-          points={maPoints.join(' ')}
-          fill="none"
-          className={`progress-graph__line progress-graph__line--volume ${isLongPeriod ? 'progress-graph__line--thin' : 'progress-graph__line--emphasis'}`}
-        />
-        {/* 点が多い期間は、点どうしが触れて読めなくなるため線だけにする（2026年12月8日） */}
-        {showDots && actualPoints.map((point, index) => {
-          const [cx, cy] = point.split(',').map(Number)
+        {buckets.map((bucket, index) => {
+          if (bucket.start > today || bucket.volume <= 0) return null
+          const top = valueToY(bucket.volume, min, range)
+          const left = centerX(index) - barWidth / 2
+          const radius = Math.min(3, barWidth / 2, Math.max(0, baseY - top))
+          const isSelected = bucket.start === selected.start
           return (
-            <circle
-              key={`actual-${periodDailyVolume[index].date}`}
-              cx={cx}
-              cy={cy}
-              r="3"
-              className="progress-graph__dot progress-graph__dot--actual"
-              onClick={() => setSelectedDate(periodDailyVolume[index].date)}
+            <path
+              key={`bar-${bucket.start}`}
+              d={`M ${left},${baseY} L ${left},${top + radius} Q ${left},${top} ${left + radius},${top} L ${left + barWidth - radius},${top} Q ${left + barWidth},${top} ${left + barWidth},${top + radius} L ${left + barWidth},${baseY} Z`}
+              className={`progress-graph__bar${isSelected ? ' progress-graph__bar--selected' : ''}${
+                bucket.inProgress ? ' progress-graph__bar--in-progress' : ''
+              }`}
             />
           )
         })}
-        {showDots && maPoints.map((point, index) => {
-          const [cx, cy] = point.split(',').map(Number)
-          return (
-            <circle
-              key={`ma-${periodDailyVolume[index].date}`}
-              cx={cx}
-              cy={cy}
-              r="4"
-              className="progress-graph__dot progress-graph__dot--volume progress-graph__dot--emphasis"
-              onClick={() => setSelectedDate(periodDailyVolume[index].date)}
+        {/* 押せる範囲は棒そのものではなく、帯の幅×グラフの高さ全体にする（細い棒・0kg の日も押せるように） */}
+        {buckets.map((bucket, index) =>
+          bucket.start <= today ? (
+            <rect
+              key={`hit-${bucket.start}`}
+              x={MARGIN_LEFT + band * index}
+              y={MARGIN_TOP}
+              width={band}
+              height={DISPLAY_HEIGHT}
+              className="progress-graph__hit"
+              role="button"
+              tabIndex={0}
+              aria-label={`${rangeLabel(bucket)} ${Math.round(bucket.volume).toLocaleString('ja-JP')}kg`}
+              aria-pressed={bucket.start === selected.start}
+              onClick={() => setSelectedStart(bucket.start)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  setSelectedStart(bucket.start)
+                }
+              }}
             />
-          )
-        })}
+          ) : null,
+        )}
       </svg>
-      <div className="progress-graph__legend">
-        <span className="progress-graph__legend-item">
-          <span className="progress-graph__legend-dot progress-graph__legend-dot--actual" />
-          日別実測
+      <ChartDateLabels dates={buckets.map((bucket) => bucket.start)} xs={buckets.map((_, index) => centerX(index))} labels={labels} />
+
+      <p className="chart-card__tooltip chart-card__readout" aria-live="polite">
+        <span className="chart-card__readout-label">
+          {rangeLabel(selected)}
+          {isDaily ? '' : `（${unitLabel}${selected.inProgress ? '・途中' : ''}）`}
         </span>
-        <span className="progress-graph__legend-item">
-          <span className="progress-graph__legend-dot progress-graph__legend-dot--volume" />
-          7日平均
-        </span>
-      </div>
-      {selectedPoint ? (
-        <p className="chart-card__tooltip">
-          {selectedPoint.date.replace(/-/g, '/')}｜ボリューム: {Math.round(selectedPoint.volume).toLocaleString()}kg ／ 7日平均:{' '}
-          {Math.round(maValues[selectedIndex]).toLocaleString()}kg
-        </p>
-      ) : null}
-      <ChartDateLabels dates={periodDailyVolume.map((point) => point.date)} />
+        <strong className="metric-value">{Math.round(selected.volume).toLocaleString('ja-JP')}kg</strong>
+      </p>
     </div>
   )
 }

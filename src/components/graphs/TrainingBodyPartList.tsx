@@ -6,7 +6,7 @@ import {
   MARGIN_RIGHT,
   areaPathFor,
   buildAxisTicks,
-  computeScale,
+  computeNiceScale,
   pointsFor,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
@@ -34,7 +34,7 @@ function BodyPartDrilldownChart({
   }
 
   const values = dailyVolumes.map((point) => point.volume)
-  const { min, range } = computeScale(values)
+  const { min, range } = computeNiceScale(values, { decimals: 0 })
   const points = pointsFor(values, min, range)
   const areaPath = areaPathFor(values, min, range)
   const ticks = buildAxisTicks(min, range, 0)

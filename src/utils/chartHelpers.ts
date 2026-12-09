@@ -81,6 +81,103 @@ export function computeScale(values: number[], padRatio = 0.15) {
   return { min: scaleMin, range: scaleRange }
 }
 
+/**
+ * 縦軸の目盛りが切りのよい数字になる範囲を返す（2026年12月9日、グラフの見直し）。
+ * buildAxisTicks は範囲を 3 等分して 4 本の目盛りを引くので、刻み（1・2・2.5・5 ×10のn乗）の
+ * 3 倍がデータ全体を含むように下限と幅を決める。floorZero は下限を 0 に固定する（量を表す棒グラフ用）。
+ * decimals は目盛りに出す小数の桁数。刻みがその桁で表せない場合（1桁表示で 0.25 刻みなど）は選ばない。
+ */
+export function computeNiceScale(values: number[], options: { floorZero?: boolean; decimals?: number } = {}) {
+  const intervals = 3
+  const finite = values.filter((value) => Number.isFinite(value))
+  let low = finite.length > 0 ? Math.min(...finite) : 0
+  let high = finite.length > 0 ? Math.max(...finite) : 1
+  if (options.floorZero) low = Math.min(0, low)
+  if (high === low) {
+    const pad = Math.max(1, Math.abs(high) * 0.1)
+    high += pad
+    if (!options.floorZero) low -= pad
+  }
+  const rawStep = (high - low) / intervals
+  let magnitude = 10 ** Math.floor(Math.log10(rawStep))
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    for (const base of [1, 2, 2.5, 5, 10]) {
+      const step = base * magnitude
+      if (options.decimals !== undefined) {
+        const scaled = step * 10 ** options.decimals
+        if (scaled < 1 - 1e-9 || Math.abs(scaled - Math.round(scaled)) > 1e-9) continue
+      }
+      const min = Math.floor(low / step + 1e-9) * step
+      if (min + step * intervals >= high - step * 1e-9) {
+        const round = (value: number) => Math.round(value * 1e6) / 1e6
+        return { min: round(min), range: round(step * intervals) }
+      }
+    }
+    magnitude *= 10
+  }
+  return { min: low, range: high - low }
+}
+
+/**
+ * 縦軸の数字。軸の最大値（axisMax）が1万以上なら軸全体を「万」で表し（0・0.5万・1万）、
+ * それ未満なら 3 桁区切りにする（1 本の軸で書き方を混ぜない）。
+ */
+export function formatAxisAmount(value: number, axisMax: number = value) {
+  if (Math.abs(axisMax) >= 10000) {
+    return value === 0 ? '0' : `${Math.round(value / 1000) / 10}万`
+  }
+  return Math.round(value).toLocaleString('ja-JP')
+}
+
+export type VolumeBucket = {
+  /** 先頭の日 */
+  start: string
+  /** 最後の日 */
+  end: string
+  volume: number
+  /** 期間がまだ終わっていない（今日より先の日を含む）まとまり */
+  inProgress: boolean
+}
+
+/**
+ * 日ごとのボリュームを、棒グラフ用のまとまりにする（2026年12月9日）。
+ * 14 日以下は 1 日ごと、120 日以下は先頭から 7 日ごと、それより長い期間は暦の月ごと。
+ * today より先の日は合計に入れず、そのまとまりを inProgress にする（全部が先の日なら volume は 0）。
+ * days は昇順で渡すこと。
+ */
+export function bucketDailyVolume(days: { date: string; volume: number }[], today: string): VolumeBucket[] {
+  const keyOf = (index: number, date: string) =>
+    days.length <= 14 ? date : days.length <= 120 ? `w${Math.floor(index / 7)}` : date.slice(0, 7)
+  const buckets: VolumeBucket[] = []
+  let currentKey = ''
+  days.forEach((day, index) => {
+    const key = keyOf(index, day.date)
+    if (key !== currentKey) {
+      buckets.push({ start: day.date, end: day.date, volume: 0, inProgress: false })
+      currentKey = key
+    }
+    const bucket = buckets[buckets.length - 1]
+    bucket.end = day.date
+    if (day.date > today) {
+      bucket.inProgress = true
+    } else {
+      bucket.volume += day.volume
+    }
+  })
+  // 月ごとのとき、最後の月は月末まで日が無くても途中として扱う（今日が月末でない場合）
+  if (days.length > 120 && buckets.length > 0) {
+    const last = buckets[buckets.length - 1]
+    const [year, month] = last.end.split('-').map(Number)
+    const monthEnd = new Date(year, month, 0).getDate()
+    if (Number(last.end.slice(8, 10)) < monthEnd) last.inProgress = true
+  }
+  // 7 日ごとのとき、最後のまとまりが 7 日に満たなければ途中として扱う
+  if (days.length > 14 && days.length <= 120 && days.length % 7 !== 0 && buckets.length > 0) {
+    buckets[buckets.length - 1].inProgress = true
+  }
+  return buckets
+}
+
 export function valueToY(value: number, min: number, range: number) {
   return MARGIN_TOP + DISPLAY_HEIGHT - ((value - min) / range) * DISPLAY_HEIGHT
 }

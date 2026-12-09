@@ -6,7 +6,7 @@ import {
   MARGIN_LEFT,
   MARGIN_RIGHT,
   buildAxisTicks,
-  computeScale,
+  computeNiceScale,
   pointsFor,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
@@ -49,7 +49,7 @@ export function OneRepMaxChart({ exercises, selectedExerciseId, onSelectExercise
     // computeScale/valueToXは値が1件・全件同値でもパディングして安全にスケールする
     // （体重チャート等で既に実績のある挙動をそのまま再利用。記録件数が少ない種目でも
     // 崩れないようにする指示への対応）。
-    const { min, range } = computeScale(values)
+    const { min, range } = computeNiceScale(values, { decimals: 1 })
     const plotted = pointsFor(values, min, range)
     const ticks = buildAxisTicks(min, range, 1)
     const selectedPoint = selectedDate ? points.find((point) => point.date === selectedDate) : null

@@ -7,12 +7,13 @@ import {
   MARGIN_RIGHT,
   areaPathFor,
   buildAxisTicks,
-  computeScale,
+  computeNiceScale,
   pointsFor,
   toDateKey,
   valueToY,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
+import { ChartHitColumns } from './ChartHitColumns'
 
 type WeightChartProps = {
   // 体重0kg表示バグ対応（2026年9月3日）：体調記録はあるが体重未入力の日を
@@ -54,7 +55,7 @@ export function WeightChart({ periodWeightSeries, periodWeightMA, targetWeight, 
     cursor.setDate(cursor.getDate() + 1)
   }
 
-  const { min, range } = computeScale([...weightValues, ...maValues, ...idealValues, targetWeight])
+  const { min, range } = computeNiceScale([...weightValues, ...maValues, ...idealValues, targetWeight], { decimals: 1 })
   const actualPoints = pointsFor(weightValues, min, range)
   const maPoints = pointsFor(maValues, min, range)
   const idealPoints = idealValues.length > 1 ? pointsFor(idealValues, min, range) : null
@@ -152,7 +153,14 @@ export function WeightChart({ periodWeightSeries, periodWeightMA, targetWeight, 
             />
           )
         })}
+        <ChartHitColumns
+          count={periodWeightSeries.length}
+          selectedIndex={periodWeightSeries.findIndex((point) => point.date === selectedDate)}
+          onSelect={(index) => setSelectedDate(periodWeightSeries[index].date)}
+          labelFor={(index) => `${periodWeightSeries[index].date}の値を表示`}
+        />
       </svg>
+      <ChartDateLabels dates={periodWeightSeries.map((point) => point.date)} />
       <div className="progress-graph__legend">
         <span className="progress-graph__legend-item"><span className="progress-graph__legend-dot progress-graph__legend-dot--actual" />実測</span>
         <span className="progress-graph__legend-item"><span className="progress-graph__legend-dot progress-graph__legend-dot--ma-weight" />7日移動平均</span>
@@ -165,7 +173,6 @@ export function WeightChart({ periodWeightSeries, periodWeightMA, targetWeight, 
           {selectedMA != null ? ` / 7日平均: ${selectedMA.toFixed(1)}kg` : ''}
         </p>
       ) : null}
-      <ChartDateLabels dates={periodWeightSeries.map((point) => point.date)} />
       <div className="progress-graph__metrics">
         <div className="progress-graph__metric">
           <span className="progress-graph__metric-label">{lastPoint.isActual ? '本日実測' : '直近実測'}</span>

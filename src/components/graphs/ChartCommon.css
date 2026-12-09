@@ -233,7 +233,8 @@
   /* 2026年9月18日：フォントサイズのトークン化（低リスク改善#6）は見送り、
      意図的にハードコード値を維持（密なグラフの軸ラベルが目立って大きくなり、
      重なり・見切れを誘発するため対象外と判断）。 */
-  font-size: 7px;
+  /* 2026年12月10日：7px では幅390pxで読めなかったため 9px に（左の余白 34 に 5 文字まで収まる） */
+  font-size: 9px;
   fill: var(--color-text-muted);
 }
 
@@ -623,4 +624,66 @@
   background: transparent;
   color: var(--color-text-secondary);
   font-size: var(--font-size-body-sm);
+}
+
+/* グラフの見直し（2026年12月9日）：棒グラフ・押せる範囲・選んだ日の線・値の行 */
+.progress-graph__bar {
+  fill: var(--color-accent);
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+/* 途中のまとまりは、濃さではなく「点線の枠＋薄い塗り」で表す
+   （濃さだけだと、選んだ途中の棒と、選んでいない棒の見分けが付かなかった） */
+.progress-graph__bar--in-progress {
+  fill-opacity: 0.25;
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.progress-graph__selected-band {
+  fill: var(--color-text-primary);
+  opacity: 0.06;
+}
+
+.progress-graph__bar--selected {
+  opacity: 1;
+}
+
+.progress-graph__hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.progress-graph__hit:focus-visible {
+  stroke: var(--color-accent);
+  stroke-width: 1;
+}
+
+.progress-graph__crosshair {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+}
+
+.chart-card__readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chart-card__readout-label {
+  color: var(--color-text-secondary);
+}
+
+.chart-card__readout strong {
+  color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-graph__bar {
+    transition: none;
+  }
 }

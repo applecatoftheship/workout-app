@@ -18,7 +18,6 @@ import {
   buildDisplayFatigueSeries,
   buildDisplaySleepHoursSeries,
   buildDisplayWeightSeries,
-  calculateDenseMovingAverage,
   calculateMovingAverage,
   getPeriodGoalMultiplier,
   getPeriodRange,
@@ -274,25 +273,6 @@ export function ProgressGraph({
   )
   const personalBests = useMemo(() => calculatePersonalBests(trainingLogs), [trainingLogs])
 
-  // 総ボリューム推移（トレーニング画面刷新v2、2026年8月18日）：7日移動平均は
-  // 選択期間の先頭付近でも正しい直近7日分を参照できるよう、履歴の最初の記録日から
-  // 今日までの欠損のない日次系列（休養日=0）を先に作ってから期間で絞り込む
-  // （体重・睡眠・疲労度の移動平均と同じ「全期間計算→期間で絞り込み」の方針）。
-  const dailyVolumeSeries = useMemo(() => {
-    if (!earliestDate) return []
-    return buildDateList(earliestDate, today).map((date) => ({
-      date,
-      volume: trainingByDate.get(date)?.volume ?? 0,
-    }))
-  }, [earliestDate, today, trainingByDate])
-
-  const volumeMA = useMemo(() => calculateDenseMovingAverage(dailyVolumeSeries), [dailyVolumeSeries])
-
-  const periodVolumeMA = useMemo(
-    () => volumeMA.filter((point) => point.date >= periodStartKey && point.date <= periodEndKey).map((point) => ({ date: point.date, volume: point.movingAvg })),
-    [volumeMA, periodStartKey, periodEndKey],
-  )
-
   // 部位別ボリューム（トレーニンググラフ刷新、2026年8月17日）：ACWR・移動平均と同じく
   // DBにはキャッシュせず呼び出しのたびに動的計算する。前週比・自己ベストバッジは
   // 「全期間」選択時は比較対象となる同じ長さの期間が定義できないため算出しない
@@ -380,13 +360,23 @@ export function ProgressGraph({
     const previousStart = new Date(previousEnd)
     previousStart.setDate(previousStart.getDate() - (periodLengthDays - 1))
     const previousStartKey = toDateKey(previousStart)
-    const previousEndKey = toDateKey(previousEnd)
+    // 2026年12月10日：期間「1週間」「1ヶ月」は今日より先の日を含むため、前の期間を丸ごと足すと
+    // 「4日分」と「7日分」を比べることになり、期間の前半は必ず大きなマイナスが出ていた。
+    // 前の期間も、今日までに過ぎた日数と同じ日数だけを足して比べる。
+    const todayKey = toDateKey(today)
+    const elapsedDays = periodDates.filter((date) => date <= todayKey).length
+    if (elapsedDays === 0) return null
+    const comparableEnd = new Date(previousStart)
+    comparableEnd.setDate(comparableEnd.getDate() + (Math.min(elapsedDays, periodLengthDays) - 1))
+    const previousEndKey = toDateKey(comparableEnd)
     const previousLogs = trainingLogs.filter((log) => log.date >= previousStartKey && log.date <= previousEndKey)
     const volumeByPart = sumVolumeByBodyPart(previousLogs)
     return Array.from(volumeByPart.values()).reduce((sum, volume) => sum + volume, 0)
-  }, [trainingLogs, period, start, end])
+  }, [trainingLogs, period, start, end, periodDates, today])
 
-  const volumeDiff = previousPeriodTotalVolume != null ? totalVolume - previousPeriodTotalVolume : null
+  // 今日までの合計（今日より先の日付の記録は比較に入れない）
+  const volumeToDate = periodTrainingDays.filter((day) => day.date <= toDateKey(today)).reduce((sum, day) => sum + day.volume, 0)
+  const volumeDiff = previousPeriodTotalVolume != null ? volumeToDate - previousPeriodTotalVolume : null
 
   return (
     <section className="progress-graph">
@@ -433,8 +423,7 @@ export function ProgressGraph({
             />
             <TrainingVolumeChart
               periodDailyVolume={periodTrainingDays}
-              lastDrawnDate={toDateKey(today)}
-              periodVolumeMA={periodVolumeMA}
+              today={toDateKey(today)}
               totalVolume={totalVolume}
               volumeDiff={volumeDiff}
             />

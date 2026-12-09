@@ -5,11 +5,12 @@ import {
   MARGIN_LEFT,
   MARGIN_RIGHT,
   buildAxisTicks,
-  computeScale,
+  computeNiceScale,
   pointsFor,
   valueToY,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
+import { ChartHitColumns } from './ChartHitColumns'
 
 type TrainingDay = { date: string; volume: number }
 type NutritionDay = { date: string; calories: number; protein: number; fat: number; carbohydrates: number }
@@ -56,7 +57,7 @@ export function TrainingNutritionChart({
     dailyCalorieGoal > 0 ? (day.calories / dailyCalorieGoal) * 100 : 0,
   )
 
-  const { min, range } = computeScale([...trainingPercents, ...nutritionPercents, 0, 100])
+  const { min, range } = computeNiceScale([...trainingPercents, ...nutritionPercents, 0, 100], { decimals: 0 })
   // x の位置は期間全体の日数で決め、描くのは今日（lastDrawnDate）までの分だけ。
   // 今日より先の日が 0% の線として描かれるのを防ぐ（periodDates は昇順）。
   const drawnCount = lastDrawnDate ? periodDates.filter((date) => date <= lastDrawnDate).length : periodDates.length
@@ -144,7 +145,15 @@ export function TrainingNutritionChart({
             />
           )
         })}
+        <ChartHitColumns
+          count={periodDates.length}
+          activeCount={drawnCount}
+          selectedIndex={selectedDate ? periodDates.indexOf(selectedDate) : -1}
+          onSelect={(index) => setSelectedDate(periodDates[index])}
+          labelFor={(index) => `${periodDates[index]}の値を表示`}
+        />
       </svg>
+      <ChartDateLabels dates={periodDates} />
 
       <div className="progress-graph__legend">
         <span className="progress-graph__legend-item">
@@ -169,7 +178,6 @@ export function TrainingNutritionChart({
         </p>
       ) : null}
 
-      <ChartDateLabels dates={periodDates} />
     </div>
   )
 }
