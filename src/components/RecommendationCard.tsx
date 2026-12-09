@@ -85,8 +85,9 @@ export function RecommendationCard({
   )
 
   return (
-    <section className="panel-card recommendation-card" aria-label="おすすめ">
-      <h2 className="panel-card__title">おすすめ</h2>
+    <section className="home-section" aria-label="おすすめ">
+      <h2 className="home-section__title">おすすめ</h2>
+      <div className="panel-card recommendation-card">
       {loadFailed ? (
         <p className="recommendation-card__note">料理・種目の一覧を読み込めませんでした。通信できるときに開き直してください。</p>
       ) : !dishRecommendation || !trainingRecommendation ? (
@@ -236,6 +237,7 @@ export function RecommendationCard({
           </div>
         </div>
       )}
+      </div>
     </section>
   )
 }

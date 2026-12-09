@@ -56,8 +56,9 @@ export function ACWRGaugeCard({
 }: ACWRGaugeCardProps) {
   if (isLoading) {
     return (
-      <section className="panel-card acwr-card">
-        <h2 className="panel-card__title">疲労残高（ACWR）</h2>
+      <section className="home-section">
+        <h2 className="home-section__title">疲労残高（ACWR）</h2>
+        <div className="panel-card acwr-card">
         {/* スケルトンスクリーン（2026年11月30日）：読み込み後と同じ並び（リング＋推移＋ひとこと）の骨組み */}
         <div className="acwr-card__summary" role="status" aria-label="疲労残高を読み込み中">
           <Skeleton width={56} height={56} circle />
@@ -67,17 +68,20 @@ export function ACWRGaugeCard({
           </span>
         </div>
         <Skeleton width="80%" height={12} />
+        </div>
       </section>
     )
   }
 
   if (!result) {
     return (
-      <section className="panel-card acwr-card">
-        <h2 className="panel-card__title">疲労残高（ACWR）</h2>
+      <section className="home-section">
+        <h2 className="home-section__title">疲労残高（ACWR）</h2>
+        <div className="panel-card acwr-card">
         <p className="acwr-card__pending">
           データ蓄積中（あと{daysUntilAvailable}日で表示されます）
         </p>
+        </div>
       </section>
     )
   }
@@ -93,13 +97,16 @@ export function ACWRGaugeCard({
   const { linePoints, areaPath } = buildSparklinePath(trendValues, 100, 28)
 
   return (
-    <section className={`panel-card acwr-card ${onOpenDetail ? 'acwr-card--link' : ''}`}>
+    <section className="home-section">
+      {/* 2026年12月10日：見出しはカードの外に置く（ホームの全カードで同じ位置にそろえる）。状態の札は絵文字をやめ、色の点＋文字にした */}
       <div className="acwr-card__header">
-        <h2 className="panel-card__title">疲労残高（ACWR）</h2>
+        <h2 className="home-section__title">疲労残高（ACWR）</h2>
         <span className={`acwr-badge acwr-badge--${meta.tone}`}>
-          {meta.emoji} {meta.label}
+          <span className="acwr-badge__dot" aria-hidden="true" />
+          {meta.label}
         </span>
       </div>
+      <div className={`panel-card acwr-card ${onOpenDetail ? 'acwr-card--link' : ''}`}>
 
       <div className="acwr-card__summary">
         <TrackRing value={Math.min(100, (result.acwr / 2) * 100)} size={56} strokeWidth={6} colorVar={STATUS_RING_COLOR_VAR[meta.tone]}>
@@ -136,6 +143,7 @@ export function ACWRGaugeCard({
       ) : null}
 
       <p className="acwr-card__message">{result.message}</p>
+      </div>
     </section>
   )
 }

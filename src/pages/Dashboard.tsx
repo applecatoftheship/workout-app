@@ -675,7 +675,6 @@ export function Dashboard({
       <div className="dashboard-header">
         <div className="dashboard-header__row">
           <div>
-            <p className="eyebrow">Workout App</p>
             <h1>{formattedDate}</h1>
           </div>
           <div className="dashboard-header__actions">
@@ -702,7 +701,7 @@ export function Dashboard({
         </div>
         {!isViewingToday ? (
           <div className="dashboard-date-context">
-            <span className="dashboard-date-context__label">📅 {selectedDateLabel}を表示中</span>
+            <span className="dashboard-date-context__label">{selectedDateLabel}を表示中</span>
             <button
               type="button"
               className="btn-secondary btn-secondary--sm"
@@ -714,89 +713,14 @@ export function Dashboard({
         ) : null}
         {currentStreak > 0 ? (
           <p className="dashboard-streak-badge">
-            <TrackRing value={Math.min(100, (currentStreak / 7) * 100)} size={28} strokeWidth={3}>
-              <span aria-hidden="true">🔥</span>
-            </TrackRing>
             <span className="reveal-fade">{currentStreak}日連続</span>
           </p>
         ) : null}
       </div>
 
-      <section className="panel-card calorie-card">
-        <div className="calorie-card__header">
-          <h2 className="panel-card__title">{calorieCardTitle}</h2>
-          {mdBadgeLabel ? <span className="md-badge">{mdBadgeLabel}</span> : null}
-        </div>
-        <div className="calorie-ring">
-          <RadialBarChart
-            width={180}
-            height={180}
-            cx="50%"
-            cy="50%"
-            innerRadius={70}
-            outerRadius={86}
-            barSize={12}
-            data={calorieRingData}
-            startAngle={90}
-            endAngle={-270}
-          >
-            <PolarAngleAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
-            <RadialBar background={{ fill: 'var(--color-ring-track)' }} dataKey="value" cornerRadius={20} />
-          </RadialBarChart>
-          {calorieRingRate > 0 ? (
-            <span
-              className="calorie-ring__ornament"
-              aria-hidden="true"
-              style={{ left: `${calorieRingOrnamentPosition.left}px`, top: `${calorieRingOrnamentPosition.top}px` }}
-            />
-          ) : null}
-          <div className="calorie-ring__center">
-            <span className="calorie-ring__value metric-value reveal-fade">{todayMealTotals.calories}</span>
-            <span className="calorie-ring__goal reveal-fade">/ {periodizationTarget.calorieTarget} kcal</span>
-          </div>
-        </div>
-        {periodizationTarget.isAdjusted && goals.dailyCalorieGoal > 0 ? (
-          <p className="calorie-card__adjustment-note">
-            試合前調整 {periodizationTarget.calorieTarget >= goals.dailyCalorieGoal ? '+' : ''}
-            {Math.round((periodizationTarget.calorieTarget / goals.dailyCalorieGoal - 1) * 100)}%
-          </p>
-        ) : null}
-        <div className="calorie-ring__pfc">
-          <span className="pfc-dot">
-            <i className="pfc-dot__marker pfc-dot__marker--protein" />P {todayMealTotals.protein}
-            /{periodizationTarget.proteinTarget}g
-          </span>
-          <span className="pfc-dot">
-            <i className="pfc-dot__marker pfc-dot__marker--fat" />F {todayMealTotals.fat}
-            /{periodizationTarget.fatTarget}g
-          </span>
-          <span className="pfc-dot">
-            <i className="pfc-dot__marker pfc-dot__marker--carb" />C {todayMealTotals.carbohydrates}
-            /{periodizationTarget.carbsTarget}g
-          </span>
-        </div>
-      </section>
-
-      <CharacterStatusCard
-        acwrStatus={acwrResult?.status ?? null}
-        fatigue={todayCondition?.fatigue}
-        sleepHours={todayCondition?.sleepHours}
-      />
-
-      <ACWRGaugeCard
-        result={acwrResult}
-        daysUntilAvailable={acwrDaysUntilAvailable}
-        sorenessLocation={todayCondition?.muscleSorenessLocation}
-        sorenessLevel={todayCondition?.muscleSorenessLevel}
-        showDeloadWarning={showDeloadWarning}
-        isLoading={!isAcwrWindowDataLoaded}
-        trendPoints={weeklyACWRSeries.slice(-7)}
-        onOpenDetail={() => setIsWeeklyACWRDetailOpen(true)}
-      />
-
-      <section className="panel-card week-strip">
+      <section className="week-strip">
         <div className="week-strip__header">
-          <h2 className="panel-card__title">今週の記録</h2>
+          <h2 className="home-section__title">今週の記録</h2>
           <div className="week-strip__nav">
             {weekOffset !== 0 ? (
               <button
@@ -833,49 +757,46 @@ export function Dashboard({
 
             return (
               <div key={dateKey} className="week-strip__column">
-              <button
-                type="button"
-                className={`week-strip__cell ${isToday ? 'week-strip__cell--today' : ''} ${isSelected ? 'week-strip__cell--selected' : ''}`}
-                onClick={() => setSelectedDateKey(dateKey)}
-                aria-pressed={isSelected}
-                aria-label={`${date.getMonth() + 1}月${date.getDate()}日の記録を見る`}
-              >
-                <span className="week-strip__day-label">{weekDays[index]}</span>
-                <span className="week-strip__date metric-value">{date.getDate()}</span>
-                <span className="week-strip__icons">
-                  {items.map((item, itemIndex) => (
-                    <span key={`${item.type}-${itemIndex}`} className={`week-strip__item week-strip__item--${item.status}`}>
-                      {item.icon}
-                      {item.status === 'completed_planned' ? <span className="week-strip__item-badge">✅</span> : null}
-                    </span>
-                  ))}
-                </span>
-              </button>
-              {/* 週間達成率リング（2026年11月6日）：その日の達成率（定義は utils/weeklyAchievementHelpers.ts） */}
-              <div
-                className="week-strip__achievement"
-                role="img"
-                aria-label={
-                  achievement
-                    ? `${date.getMonth() + 1}月${date.getDate()}日の達成率${achievement.percent}%（${achievement.items
-                        .map((item) => `${item.label}${item.achieved ? '達成' : '未達成'}`)
-                        .join('、')}）`
-                    : dateKey > todayString
-                      ? `${date.getMonth() + 1}月${date.getDate()}日はまだ先の日です`
-                      : `${date.getMonth() + 1}月${date.getDate()}日は、判定できる項目がありません`
-                }
-              >
-                <TrackRing value={achievement?.percent ?? 0} size={28} strokeWidth={3} />
-                <span className="week-strip__achievement-value">{achievement ? achievement.percent : '–'}</span>
-              </div>
+                {/* 2026年12月10日の作り直し：日付を達成率の輪の中に入れ、予定・実績は絵文字ではなく点で示す
+                    （X で見た作例にならい、選んだ日だけを塗りで目立たせる） */}
+                <button
+                  type="button"
+                  className={`week-strip__cell ${isToday ? 'week-strip__cell--today' : ''} ${isSelected ? 'week-strip__cell--selected' : ''}`}
+                  onClick={() => setSelectedDateKey(dateKey)}
+                  aria-pressed={isSelected}
+                  aria-label={`${date.getMonth() + 1}月${date.getDate()}日の記録を見る。${
+                    achievement
+                      ? `達成率${achievement.percent}%（${achievement.items
+                          .map((item) => `${item.label}${item.achieved ? '達成' : '未達成'}`)
+                          .join('、')}）`
+                      : dateKey > todayString
+                        ? 'まだ先の日です'
+                        : '判定できる項目がありません'
+                  }${items.length > 0 ? `。${items.map((item) => (item.status === 'planned' ? '予定あり' : '実績あり')).join('、')}` : ''}`}
+                >
+                  <span className="week-strip__day-label">{weekDays[index]}</span>
+                  <TrackRing
+                    value={achievement?.percent ?? 0}
+                    size={40}
+                    strokeWidth={3}
+                    className={`week-strip__ring${(achievement?.percent ?? 0) > 0 ? '' : ' week-strip__ring--empty'}`}
+                  >
+                    <span className="week-strip__date metric-value">{date.getDate()}</span>
+                  </TrackRing>
+                  <span className="week-strip__dots" aria-hidden="true">
+                    {items.map((item, itemIndex) => (
+                      <span key={`${item.type}-${itemIndex}`} className={`week-strip__dot week-strip__dot--${item.status}`} />
+                    ))}
+                  </span>
+                </button>
               </div>
             )
           })}
         </div>
         {/* 画面の整理（2026年11月6日）：リングの定義は畳んでおき、押したときだけ出す（プログレッシブ・ディスクロージャ） */}
         <details className="week-strip__achievement-legend">
-          <summary>リング＝その日の達成率</summary>
-          カロリー目標の80〜120%・たんぱく質目標の90%以上・体調の記録・予定したトレーニングのうち、達成した割合
+          <summary>輪と点の見方</summary>
+          輪はその日の達成率、点は予定（白抜き）と実績（緑）です。達成率は、カロリー目標の80〜120%・たんぱく質目標の90%以上・体調の記録・予定したトレーニングのうち、達成した割合
         </details>
         {/* 読み込めなかった項目の注記は、判定に関わるため畳まずに出す */}
         {(() => {
@@ -901,6 +822,88 @@ export function Dashboard({
         </button>
       </section>
 
+      <section className="home-section">
+        <div className="calorie-card__header">
+          <h2 className="home-section__title">{calorieCardTitle}</h2>
+          {mdBadgeLabel ? <span className="md-badge">{mdBadgeLabel}</span> : null}
+        </div>
+        <div className="panel-card calorie-card">
+        <div className="calorie-ring">
+          <RadialBarChart
+            width={180}
+            height={180}
+            cx="50%"
+            cy="50%"
+            innerRadius={70}
+            outerRadius={86}
+            barSize={12}
+            data={calorieRingData}
+            startAngle={90}
+            endAngle={-270}
+          >
+            <PolarAngleAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
+            <RadialBar background={{ fill: 'var(--color-ring-track)' }} dataKey="value" cornerRadius={20} />
+          </RadialBarChart>
+          {calorieRingRate > 0 ? (
+            <span
+              className="calorie-ring__ornament"
+              aria-hidden="true"
+              style={{ left: `${calorieRingOrnamentPosition.left}px`, top: `${calorieRingOrnamentPosition.top}px` }}
+            />
+          ) : null}
+          <div className="calorie-ring__center">
+            <span className="calorie-ring__value metric-value reveal-fade">{todayMealTotals.calories}</span>
+            <span className="calorie-ring__goal reveal-fade">/ {periodizationTarget.calorieTarget} kcal</span>
+          </div>
+        </div>
+        {periodizationTarget.isAdjusted && goals.dailyCalorieGoal > 0 ? (
+          <p className="calorie-card__adjustment-note">
+            試合前調整 {periodizationTarget.calorieTarget >= goals.dailyCalorieGoal ? '+' : ''}
+            {Math.round((periodizationTarget.calorieTarget / goals.dailyCalorieGoal - 1) * 100)}%
+          </p>
+        ) : null}
+        {/* 2026年12月10日：「P 120/140g」の略号をやめ、名前・量・進み具合の棒にする */}
+        <div className="pfc-bars">
+          {[
+            { key: 'protein', label: 'たんぱく質', value: todayMealTotals.protein, target: periodizationTarget.proteinTarget },
+            { key: 'fat', label: '脂質', value: todayMealTotals.fat, target: periodizationTarget.fatTarget },
+            { key: 'carb', label: '炭水化物', value: todayMealTotals.carbohydrates, target: periodizationTarget.carbsTarget },
+          ].map((item) => (
+            <div key={item.key} className="pfc-bars__item">
+              <span className="pfc-bars__label">{item.label}</span>
+              <span className="pfc-bars__track" aria-hidden="true">
+                <span
+                  className={`pfc-bars__fill pfc-bars__fill--${item.key}`}
+                  style={{ width: `${item.target > 0 ? Math.min(100, (item.value / item.target) * 100) : 0}%` }}
+                />
+              </span>
+              <span className="pfc-bars__value metric-value">
+                {item.value}
+                <span className="pfc-bars__target"> / {item.target}g</span>
+              </span>
+            </div>
+          ))}
+        </div>
+        </div>
+      </section>
+
+      <CharacterStatusCard
+        acwrStatus={acwrResult?.status ?? null}
+        fatigue={todayCondition?.fatigue}
+        sleepHours={todayCondition?.sleepHours}
+      />
+
+      <ACWRGaugeCard
+        result={acwrResult}
+        daysUntilAvailable={acwrDaysUntilAvailable}
+        sorenessLocation={todayCondition?.muscleSorenessLocation}
+        sorenessLevel={todayCondition?.muscleSorenessLevel}
+        showDeloadWarning={showDeloadWarning}
+        isLoading={!isAcwrWindowDataLoaded}
+        trendPoints={weeklyACWRSeries.slice(-7)}
+        onOpenDetail={() => setIsWeeklyACWRDetailOpen(true)}
+      />
+
       <RecommendationCard
         mealLogs={mealLogs}
         trainingLogs={trainingLogs}
@@ -911,8 +914,8 @@ export function Dashboard({
         todayString={todayString}
       />
 
-      <section className="panel-card stats-card">
-        <h2 className="panel-card__title">体調（7日平均）</h2>
+      <section className="home-section stats-card">
+        <h2 className="home-section__title">体調（7日平均）</h2>
         {/* 「実測」注記の0値/未記録表示バグ対応（Phase 1-2、2026年9月14日）：
             selectedConditionは「その日にdaily_conditions行が存在するか」のみを
             表す（例：体重だけ入力した部分upsert行にはsleepHours=0・
@@ -983,16 +986,18 @@ export function Dashboard({
         </div>
       </section>
 
-      <section className="panel-card goal-strip">
+      <section className="home-section">
         <div className="goal-strip__header">
-          <h2 className="panel-card__title">{today.getMonth() + 1}月の目標</h2>
+          <h2 className="home-section__title">{today.getMonth() + 1}月の目標</h2>
           <span className="goal-strip__rate">{monthlyAchievementRate}%</span>
         </div>
-        <p className="goal-strip__text">
-          トレーニング {currentMonthTrainingCount} / {goals.monthlyTrainingGoal}回
-        </p>
-        <div className="progress-meter" aria-label="今月のトレーニング進捗">
-          <div className="progress-meter__fill" style={{ width: `${monthlyAchievementRate}%` }} />
+        <div className="panel-card goal-strip">
+          <p className="goal-strip__text">
+            トレーニング {currentMonthTrainingCount} / {goals.monthlyTrainingGoal}回
+          </p>
+          <div className="progress-meter" aria-label="今月のトレーニング進捗">
+            <div className="progress-meter__fill" style={{ width: `${monthlyAchievementRate}%` }} />
+          </div>
         </div>
       </section>
 
