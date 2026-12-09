@@ -104,3 +104,33 @@
 .recommendation-card__record-link {
   min-height: 44px;
 }
+
+/* 画面の整理（2026年12月10日）：種目は1行（種目名と次の目安）。細かい情報は「詳しく」の中 */
+.recommendation-card__target {
+  flex-shrink: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text-primary);
+}
+
+.recommendation-card__history {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.recommendation-card__rule p {
+  margin: 0 0 6px;
+}
+
+.recommendation-card__list-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0 2px;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+/* 見出しの行の直後の種目には、上の区切り線を引かない */
+.recommendation-card__list-head + .recommendation-card__item {
+  border-top: 0;
+}

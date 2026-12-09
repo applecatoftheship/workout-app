@@ -621,3 +621,42 @@
     gap: 5px;
   }
 }
+
+/* 画面の整理（2026年12月10日）：カードの中にさらに箱を置く形（体調の3つのタイル）をやめ、
+   区切り線だけにする。前週比は色付きの丸い札ではなく、小さな文字にする。 */
+.stats-grid {
+  gap: 0;
+}
+
+.stats-grid .stat-card {
+  background: transparent;
+  border-radius: 0;
+  padding: 0 10px;
+  border-left: 1px solid var(--color-border);
+}
+
+.stats-grid .stat-card:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.stats-grid .stat-card__header {
+  order: 3;
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.stats-grid .trend-badge {
+  background: transparent;
+  padding: 0;
+}
+
+.stats-grid .trend-badge--neutral {
+  color: var(--color-text-muted);
+}
+
+/* 色付きの小さな数字が何との差かを書く（7日前の7日平均との差） */
+.stats-grid .trend-badge::before {
+  content: '前週比\00a0';
+  color: var(--color-text-muted);
+}

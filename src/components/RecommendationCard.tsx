@@ -173,25 +173,21 @@ export function RecommendationCard({
                 {trainingRecommendation.exercises.length === 0 ? (
                   <p className="recommendation-card__note">この部位の種目が一覧にありません。</p>
                 ) : (
-                  <ul className="recommendation-card__list">
-                    {trainingRecommendation.suggestions.map(({ exercise, last, next }) => (
-                      <li key={exercise.id ?? exercise.name} className="recommendation-card__item recommendation-card__item--stacked">
-                        <span className="recommendation-card__row">
-                          <span className="recommendation-card__name">{exercise.name}</span>
-                          {exercise.equipmentType ? <span className="recommendation-card__meta">{exercise.equipmentType}</span> : null}
-                        </span>
-                        {/* 前回の記録と次の目安（2026年12月8日）：種目名だけでは、何kgで何回やるかが分からなかったため */}
-                        {last && next ? (
-                          <span className="recommendation-card__detail">
-                            <span>
-                              前回 {formatSet(last.weight, last.reps)}（{last.daysAgo === 0 ? '今日' : `${last.daysAgo}日前`}）
-                            </span>
-                            <span className="recommendation-card__next">
-                              目安 <strong className="metric-value">{formatSet(next.weight, next.reps)}</strong>
-                            </span>
-                          </span>
+                  <ul className="recommendation-card__list" aria-label="おすすめの種目と次の目安">
+                    {/* 右の数字が何かを、畳んだままでも分かるように 1 回だけ見出しを出す */}
+                    <li className="recommendation-card__list-head" aria-hidden="true">
+                      <span>種目</span>
+                      <span>次の目安</span>
+                    </li>
+                    {/* 画面の整理（2026年12月10日）：1種目を1行（種目名と次の目安）にし、
+                        前回の記録・器具・目安の決め方・次に空いている部位は、下の「詳しく」に畳んだ。 */}
+                    {trainingRecommendation.suggestions.map(({ exercise, next }) => (
+                      <li key={exercise.id ?? exercise.name} className="recommendation-card__item">
+                        <span className="recommendation-card__name">{exercise.name}</span>
+                        {next ? (
+                          <strong className="recommendation-card__target metric-value">{formatSet(next.weight, next.reps)}</strong>
                         ) : (
-                          <span className="recommendation-card__detail">まだ記録がありません</span>
+                          <span className="recommendation-card__meta">記録なし</span>
                         )}
                       </li>
                     ))}
@@ -199,21 +195,34 @@ export function RecommendationCard({
                 )}
                 {trainingRecommendation.exercises.length > 0 ? (
                   <details className="recommendation-card__rule">
-                    <summary>目安の決め方</summary>
-                    前回のいちばん重いセットが{PROGRESSION_REPS}回以上なら、重量を{PROGRESSION_WEIGHT_STEP}kg上げて{PROGRESSION_RESET_REPS}回。
-                    届いていなければ、同じ重量で1回増やします。体調に合わせて調整してください。
+                    <summary>前回の記録と、目安の決め方</summary>
+                    <ul className="recommendation-card__history">
+                      {trainingRecommendation.suggestions.map(({ exercise, last }) => (
+                        <li key={exercise.id ?? exercise.name}>
+                          {exercise.name}
+                          {exercise.equipmentType ? `（${exercise.equipmentType}）` : ''}：
+                          {last
+                            ? `前回 ${formatSet(last.weight, last.reps)}（${last.daysAgo === 0 ? '今日' : `${last.daysAgo}日前`}）`
+                            : 'まだ記録がありません'}
+                        </li>
+                      ))}
+                    </ul>
+                    <p>
+                      右の数字は次の目安です。前回のいちばん重いセットが{PROGRESSION_REPS}回以上なら、重量を{PROGRESSION_WEIGHT_STEP}kg上げて
+                      {PROGRESSION_RESET_REPS}回。届いていなければ、同じ重量で1回増やします。体調に合わせて調整してください。
+                    </p>
+                    {trainingRecommendation.nextBodyPart ? (
+                      <p>
+                        次に空いている部位：{trainingRecommendation.nextBodyPart.bodyPart}（
+                        {trainingRecommendation.nextBodyPart.daysSince === null
+                          ? '記録なし'
+                          : trainingRecommendation.nextBodyPart.daysSince === 0
+                            ? '今日やった'
+                            : `${trainingRecommendation.nextBodyPart.daysSince}日空き`}
+                        ）
+                      </p>
+                    ) : null}
                   </details>
-                ) : null}
-                {trainingRecommendation.nextBodyPart ? (
-                  <p className="recommendation-card__note recommendation-card__note--next">
-                    次に空いている部位：{trainingRecommendation.nextBodyPart.bodyPart}（
-                    {trainingRecommendation.nextBodyPart.daysSince === null
-                      ? '記録なし'
-                      : trainingRecommendation.nextBodyPart.daysSince === 0
-                        ? '今日やった'
-                        : `${trainingRecommendation.nextBodyPart.daysSince}日空き`}
-                    ）
-                  </p>
                 ) : null}
                 <button
                   type="button"

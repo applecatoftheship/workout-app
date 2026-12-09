@@ -687,3 +687,17 @@
     transition: none;
   }
 }
+
+/* 画面の整理（2026年12月10日）：グラフのカードの中の数値の箱（実施回数・本日実測など）をやめ、
+   枠も背景も無い数値の並びにする（カードの中の箱を減らす）。 */
+.progress-graph__metric {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 0;
+}
+
+.progress-graph__metrics,
+.progress-graph__training-metrics {
+  gap: 10px 16px;
+}
