@@ -123,13 +123,13 @@ export function RecommendationCard({
               </p>
             ) : (
               <>
+                {/* 「装飾しない・情報を絞る」：出せる料理が無いときは、説明と「見つかりません」の3行を1行にまとめる */}
                 <p className="recommendation-card__reason">
                   昨日までの7日間の{NUTRIENT_LABELS[dishRecommendation.nutrient]}が1日平均
-                  <strong> {Math.round(dishRecommendation.averagePerDay)}g</strong>（目標 {dishRecommendation.goal}g）で不足ぎみです。多く含む料理：
+                  <strong> {Math.round(dishRecommendation.averagePerDay)}g</strong>（目標 {dishRecommendation.goal}g）で不足ぎみです。
+                  {dishRecommendation.dishes.length === 0 ? '条件に合う料理は見つかりませんでした。' : '多く含む料理：'}
                 </p>
-                {dishRecommendation.dishes.length === 0 ? (
-                  <p className="recommendation-card__note">条件に合う料理が見つかりませんでした。</p>
-                ) : (
+                {dishRecommendation.dishes.length === 0 ? null : (
                   <ul className="recommendation-card__list">
                     {dishRecommendation.dishes.map((dish) => (
                       <li key={dish.id ?? dish.name} className="recommendation-card__item">

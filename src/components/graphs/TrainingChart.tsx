@@ -29,7 +29,7 @@ export function TrainingChart({
   return (
     <div className="progress-graph__chart-wrapper">
       <div className="chart-card__header">
-        <h3 className="chart-card__title">トレーニング</h3>
+        <h3 className="chart-card__title">トレーニングの達成率</h3>
         <div className="chart-card__value-group">
           <span className="chart-card__value metric-value">
             {achievementRate}
@@ -44,16 +44,12 @@ export function TrainingChart({
           <strong>{trainingCount} / {trainingGoal}回</strong>
         </div>
         <div className="progress-graph__metric">
-          <span className="progress-graph__metric-label">達成率</span>
-          <strong>{achievementRate}%</strong>
-        </div>
-        <div className="progress-graph__metric">
           <span className="progress-graph__metric-label">総セット数</span>
           <strong>{totalSets}セット</strong>
         </div>
         <div className="progress-graph__metric">
           <span className="progress-graph__metric-label">総ボリューム</span>
-          <strong>{Math.round(totalVolume)}kg</strong>
+          <strong>{Math.round(totalVolume).toLocaleString('ja-JP')}kg</strong>
         </div>
       </div>
 

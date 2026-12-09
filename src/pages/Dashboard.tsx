@@ -865,7 +865,7 @@ export function Dashboard({
                       : `${date.getMonth() + 1}月${date.getDate()}日は、判定できる項目がありません`
                 }
               >
-                <TrackRing value={achievement?.percent ?? 0} size={24} strokeWidth={3} />
+                <TrackRing value={achievement?.percent ?? 0} size={28} strokeWidth={3} />
                 <span className="week-strip__achievement-value">{achievement ? achievement.percent : '–'}</span>
               </div>
               </div>

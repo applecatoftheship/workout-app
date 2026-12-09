@@ -660,3 +660,40 @@
   content: '前週比\00a0';
   color: var(--color-text-muted);
 }
+
+/* 2026年12月10日、X で学んだ原則（Masato Suzuki 氏の15原則）に合わせた調整 */
+/* 「タップ領域は最低44×44px」：見た目は 36px のまま、押せる範囲だけを 44px に広げる */
+.dashboard-header__actions .btn-icon,
+.week-strip__nav .btn-icon {
+  position: relative;
+}
+
+.dashboard-header__actions .btn-icon::after,
+.week-strip__nav .btn-icon::after {
+  content: '';
+  position: absolute;
+  /* ボタンは 36px・枠線 1.5px。::after の基準は枠線の内側（33px）なので、-6px で 45px になる */
+  inset: -6px;
+}
+
+.week-strip__achievement-legend summary {
+  /* 開閉の三角（▸）を残すため display は変えず、上下の余白で高さ 44px 以上にする */
+  padding: 14px 0;
+  line-height: 1.5;
+}
+
+/* 文字が 8px で読めなかった達成率の輪の数字を 10px に（輪も 24px → 28px） */
+.week-strip__achievement {
+  width: 28px;
+  height: 28px;
+}
+
+.week-strip__achievement-value {
+  font-size: 10px;
+}
+
+/* 広げた押せる範囲（ボタンの外へ各 4.5px）が隣のボタンと重ならないよう、ボタンの間を 10px にする */
+.dashboard-header__actions,
+.week-strip__nav {
+  gap: 10px;
+}

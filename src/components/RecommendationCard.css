@@ -134,3 +134,21 @@
 .recommendation-card__list-head + .recommendation-card__item {
   border-top: 0;
 }
+
+/* 2026年12月10日、X で学んだ原則（Masato Suzuki 氏の15原則）に合わせた調整 */
+/* 「関連する情報は近く、関係ないものは遠く」：食事とトレーニングの間を広げ、線で区切る */
+.recommendation-card__body {
+  gap: 0;
+}
+
+.recommendation-card__block + .recommendation-card__block {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.recommendation-card__rule summary {
+  /* 開閉の三角（▸）を残すため display は変えず、上下の余白で高さ 44px 以上にする */
+  padding: 14px 0;
+  line-height: 1.5;
+}

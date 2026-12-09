@@ -701,3 +701,14 @@
 .progress-graph__training-metrics {
   gap: 10px 16px;
 }
+
+/* 2026年12月10日、X で学んだ原則（Masato Suzuki 氏の15原則）に合わせた調整：同じ数字（達成率）を2回出していたタイルを外したため、数値は3列に並べる */
+.progress-graph__training-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .progress-graph__training-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

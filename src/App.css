@@ -15,7 +15,8 @@
   padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(100px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  /* 2026年12月10日、X で学んだ原則（Masato Suzuki 氏の15原則）に合わせた調整：「セクション間は24px以上」。カードどうしの間を 12px → 24px に */
+  gap: 24px;
 }
 
 .panel-card {
