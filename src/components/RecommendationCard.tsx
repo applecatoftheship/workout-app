@@ -164,13 +164,34 @@ export function RecommendationCard({
               <p className="recommendation-card__note">トレーニングの記録を読み込めなかったため、種目のおすすめは出せません。通信できるときに開き直してください。</p>
             ) : !trainingRecommendation ? null : (
               <>
-                <p className="recommendation-card__reason">
+                {/* 部位ごとの空き日数（2026年12月10日）：どの部位がどれだけ空いているかを一覧で見せる。
+                    おすすめに選んだ部位（いちばん空いている部位）に印を付ける。
+                    以前の文「○のトレーニングから○日空いています」は、この行と同じ内容なので1つにまとめた */}
+                <p className="recommendation-card__parts-caption" id="recommendation-parts-caption">
+                  最後にトレーニングしてからの日数（
                   {trainingRecommendation.daysSince === null
-                    ? `${trainingRecommendation.bodyPart}のトレーニングはまだ記録がありません。`
+                    ? `まだ記録の無い${trainingRecommendation.bodyPart}がおすすめ`
                     : trainingRecommendation.daysSince === 0
-                      ? `どの部位も今日トレーニングしています。次は${trainingRecommendation.bodyPart}がおすすめです。`
-                      : `${trainingRecommendation.bodyPart}のトレーニングから${trainingRecommendation.daysSince}日空いています。`}
+                      ? `どの部位も今日やっています。次は${trainingRecommendation.bodyPart}がおすすめ`
+                      : `いちばん空いている${trainingRecommendation.bodyPart}がおすすめ`}
+                  ）
                 </p>
+                <ul className="recommendation-card__parts" aria-labelledby="recommendation-parts-caption">
+                  {trainingRecommendation.recency.map(({ bodyPart, daysSince }) => (
+                    <li
+                      key={bodyPart}
+                      className={`recommendation-card__part${bodyPart === trainingRecommendation.bodyPart ? ' recommendation-card__part--target' : ''}`}
+                    >
+                      <span className="recommendation-card__part-name">{bodyPart}</span>
+                      <strong
+                        className="recommendation-card__part-days metric-value"
+                        aria-label={daysSince === null ? '記録なし' : undefined}
+                      >
+                        {daysSince === null ? '—' : daysSince === 0 ? '今日' : `${daysSince}日`}
+                      </strong>
+                    </li>
+                  ))}
+                </ul>
                 {trainingRecommendation.exercises.length === 0 ? (
                   <p className="recommendation-card__note">この部位の種目が一覧にありません。</p>
                 ) : (

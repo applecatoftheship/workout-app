@@ -152,3 +152,49 @@
   padding: 14px 0;
   line-height: 1.5;
 }
+
+/* 部位ごとの空き日数（2026年12月10日） */
+.recommendation-card__parts-caption {
+  margin: 0 0 6px;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+/* 押せる物に見えないよう、箱の地は付けない。選んだ部位は、色と下線で示す */
+.recommendation-card__parts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.recommendation-card__part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.recommendation-card__part--target {
+  border-bottom-color: var(--color-accent);
+}
+
+.recommendation-card__part-name {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+.recommendation-card__part-days {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-primary);
+}
+
+.recommendation-card__part--target .recommendation-card__part-name,
+.recommendation-card__part--target .recommendation-card__part-days {
+  color: var(--color-accent-text);
+}

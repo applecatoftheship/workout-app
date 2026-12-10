@@ -43,6 +43,9 @@ import type {
 } from '../../types'
 import './TrainingExercise.css'
 import './CalendarForms.css'
+import { InlineRestTimer } from '../timer/InlineRestTimer'
+import { primeRestAudio } from '../timer/restSignals'
+import { calculatePlates, formatPlates, BAR_WEIGHT_KG } from '../../utils/plateHelpers'
 
 // スプリント3（MD基準の栄養・トレーニング調整、2026年8月18日）由来。
 // 種目カード＋編集モーダル分離（2026年8月28日）で旧TrainingLogForm.tsxから移設。
@@ -124,6 +127,8 @@ export function TrainingExerciseEditModal({
   // 2モードを廃止し、セット行（rows）に一本化した。
   const [rows, setRows] = useState<TrainingSetRowValue[]>([])
   const [previousRecord, setPreviousRecord] = useState<LatestExerciseRecord | null>(null)
+  // 自動休憩タイマー：最後にセットを完了にした時刻（まだ無ければ null）
+  const [restStartedAt, setRestStartedAt] = useState<number | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [summaryError, setSummaryError] = useState<string | null>(null)
   // シェイク（2026年11月30日）：保存を押すたびに数を増やし、エラー文の key にして出し直す（出るたびに1回揺れる）
@@ -271,6 +276,12 @@ export function TrainingExerciseEditModal({
   // セットの完了チェック（2026年11月1日）：完了にするとき、空欄を前回値で埋める。
   const toggleRowDone = (index: number) => {
     rowsTouchedRef.current = true
+    // 自動休憩タイマー（2026年12月10日）：セットを完了にしたら、休憩のカウントダウンを始める。
+    // 音を鳴らせるよう、この操作の中で音の準備をしておく。完了を外したときは始めない。
+    if (rows[index] && !rows[index].done) {
+      primeRestAudio()
+      setRestStartedAt(Date.now())
+    }
     const previous = isNewExercise ? previousRecord?.sets[index] : undefined
     setRows((current) =>
       current.map((row, i) => {
@@ -280,6 +291,23 @@ export function TrainingExerciseEditModal({
       }),
     )
   }
+
+  // プレート計算（2026年12月10日）：バーベル種目だけ。まだ完了にしていない最初のセットの重量
+  // （未入力なら前回の同じセットの重量）を、片側のプレートにする。
+  const plateHint = (() => {
+    if (selectedExercise?.equipmentType !== 'バーベル') {
+      return null
+    }
+    const index = rows.findIndex((row) => !row.done)
+    if (index < 0) {
+      return null
+    }
+    const typed = rows[index].weight.trim()
+    const previousWeight = isNewExercise ? previousRecord?.sets[index]?.weight : null
+    const weight = typed !== '' ? Number(typed) : typeof previousWeight === 'number' ? previousWeight : Number.NaN
+    const breakdown = calculatePlates(weight)
+    return breakdown ? { setNumber: index + 1, weight, text: formatPlates(breakdown) } : null
+  })()
 
   const handleCopyPrevious = () => {
     if (!previousRecord) {
@@ -583,6 +611,14 @@ export function TrainingExerciseEditModal({
             </div>
           ) : null}
 
+          {plateHint ? (
+            <p className="training-plate-hint">
+              {plateHint.setNumber}セット目 {plateHint.weight}kg のプレート（片側）：<strong>{plateHint.text}</strong>
+              <br />
+              バーを{BAR_WEIGHT_KG}kgとして計算しています
+            </p>
+          ) : null}
+
           {showLegDayMdWarning ? (
             <p className="calendar-detail__warning">{buildLegDayMdWarningMessage(mdStatus as string)}</p>
           ) : null}
@@ -597,6 +633,8 @@ export function TrainingExerciseEditModal({
             onDelete={removeRow}
             onAdd={addRow}
           />
+
+          <InlineRestTimer startedAt={restStartedAt} />
 
           <div className="calendar-detail__actions">
             <button type="button" className="calendar-detail__button" onClick={handleSave} disabled={isSaving}>

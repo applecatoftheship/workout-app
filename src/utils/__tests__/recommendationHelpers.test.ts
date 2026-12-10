@@ -179,3 +179,27 @@ describe('おすすめ種目の前回の記録と次の目安', () => {
     expect(result?.nextBodyPart).toEqual({ bodyPart: '肩', daysSince: 9 })
   })
 })
+
+describe('recommendTraining の recency（部位ごとの空き日数）', () => {
+  it('全部位を決まった並びで返し、記録の無い部位は null、今日やった部位は 0', () => {
+    const defs = [
+      { id: 'bench', name: 'ベンチプレス', bodyPart: '胸' },
+      { id: 'squat', name: 'スクワット', bodyPart: '脚' },
+    ] as unknown as Parameters<typeof recommendTraining>[1]
+    const logs = [
+      { date: '2026-12-10', exercises: [{ exerciseId: 'bench', sets: [{ reps: 8, weight: 60 }] }] },
+      { date: '2026-12-02', exercises: [{ exerciseId: 'squat', sets: [{ reps: 8, weight: 80 }] }] },
+      // 今日より先の日付の記録は数えない
+      { date: '2026-12-11', exercises: [{ exerciseId: 'squat', sets: [{ reps: 8, weight: 80 }] }] },
+    ] as unknown as Parameters<typeof recommendTraining>[0]
+    const result = recommendTraining(logs, defs, '2026-12-10')
+    expect(result?.recency).toEqual([
+      { bodyPart: '胸', daysSince: 0 },
+      { bodyPart: '背', daysSince: null },
+      { bodyPart: '脚', daysSince: 8 },
+      { bodyPart: '肩', daysSince: null },
+      { bodyPart: '腕', daysSince: null },
+      { bodyPart: '腹', daysSince: null },
+    ])
+  })
+})

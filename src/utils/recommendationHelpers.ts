@@ -157,6 +157,10 @@ export type TrainingRecommendation = {
   exercises: ExerciseDefinition[]
   /** exercises と同じ並びで、前回の記録と次の目安を付けたもの */
   suggestions: ExerciseSuggestion[]
+  /** 全部位の、最後に記録した日から今日までの日数（TRAINING_BODY_PARTS の並び。記録が無ければ null）。
+   *  人気の記録アプリ（筋トレMemo の「部位ごとの最終トレ日」、Fitbod・JEFIT の回復の表示）にならい、
+   *  どの部位がどれだけ空いているかを一覧で見せるために使う（2026年12月10日） */
+  recency: Array<{ bodyPart: BodyPart; daysSince: number | null }>
   /** 次に間が空いている部位（1件）。無ければ null */
   nextBodyPart: { bodyPart: BodyPart; daysSince: number | null } | null
 }
@@ -258,6 +262,7 @@ export function recommendTraining(
     daysSince: target.daysSince,
     exercises: picked,
     suggestions,
+    recency: [...ranked].sort((a, b) => a.order - b.order).map(({ bodyPart, daysSince }) => ({ bodyPart, daysSince })),
     nextBodyPart: second ? { bodyPart: second.bodyPart, daysSince: second.daysSince } : null,
   }
 }
