@@ -142,6 +142,13 @@ export function ACWRGaugeCard({
         <span className="acwr-soreness-tag">⚠️ 局所疲労あり</span>
       ) : null}
 
+      {/* 中身の見直し（2026年12月10日）：数字が何を表すかを、言葉で添える */}
+      {/* 比べる側（直近chronicDays日）の負荷が0のときは倍率が決まらないため、出さない */}
+      {result.chronicLoad > 0 ? (
+        <p className="acwr-card__meaning">
+          直近{result.acuteDays}日の1日あたりの負荷は、直近{result.chronicDays}日の{result.acwr.toFixed(2)}倍です。
+        </p>
+      ) : null}
       <p className="acwr-card__message">{result.message}</p>
       </div>
     </section>

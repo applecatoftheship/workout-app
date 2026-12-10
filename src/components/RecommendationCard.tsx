@@ -188,7 +188,7 @@ export function RecommendationCard({
                         {next ? (
                           <strong className="recommendation-card__target metric-value">{formatSet(next.weight, next.reps)}</strong>
                         ) : (
-                          <span className="recommendation-card__meta">記録なし</span>
+                          <span className="recommendation-card__meta">まだ記録なし</span>
                         )}
                       </li>
                     ))}

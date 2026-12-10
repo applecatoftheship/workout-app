@@ -924,3 +924,57 @@
   margin-right: 6px;
   vertical-align: middle;
 }
+
+/* 中身の見直し（2026年12月10日）：選んだ日の予定と記録、カロリーの残り、体調の未記録、目標のペース */
+.week-strip > .week-strip__day-summary {
+  grid-column: 1 / -1;
+}
+
+.week-strip__day-summary {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font-size: var(--font-size-body-sm);
+}
+
+.week-strip__day-summary > div {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.week-strip__day-summary dt {
+  color: var(--color-text-muted);
+}
+
+.week-strip__day-summary dd {
+  margin: 0;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.calorie-card__remaining {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.calorie-card__remaining strong {
+  font-size: var(--font-size-body);
+  color: var(--color-text-primary);
+}
+
+.stats-card__today-note,
+.goal-strip__pace {
+  margin: 8px 0 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+.goal-strip__pace {
+  margin: 8px 0 0;
+}

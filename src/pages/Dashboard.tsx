@@ -26,6 +26,7 @@ import { getScheduleIcon, buildActivityByDate, getCalendarCellState, toDateKey, 
 import { calculateACWR, calculateDailyACWRSeries, daysUntilACWRAvailable, hasConsecutiveDangerDays, hasConsecutiveOptimalDays } from '../utils/acwrHelpers'
 import { calculateAdjustedGoals, getMatchDayStatus } from '../utils/periodizationHelpers'
 import { calculateCurrentStreak } from '../utils/streakHelpers'
+import { calculateMonthlyPace, calculateRemaining, summarizeDay } from '../utils/homeSummaryHelpers'
 import { calculateDailyAchievement } from '../utils/weeklyAchievementHelpers'
 import { useBadgeEvaluator } from '../hooks/useBadgeEvaluator'
 import { calculateMovingAverage, getTrendTone, toDateKey as toChartDateKey } from '../utils/chartHelpers'
@@ -667,6 +668,25 @@ export function Dashboard({
   )
 
   const selectedDateLabel = useMemo(() => formatSelectedDateLabel(selectedDateKey), [selectedDateKey])
+
+  // 中身の見直し（2026年12月10日）：選んだ日の予定と記録を文字で出す／カロリーの残り／今月の目標のペース
+  const selectedDaySummary = useMemo(
+    () =>
+      summarizeDay({
+        schedules: weekSchedulesByDate.get(selectedDateKey) ?? [],
+        trainingLogs: trainingLogsByDate.get(selectedDateKey) ?? [],
+        sportLogs: weekSportLogsByDate.get(selectedDateKey) ?? [],
+        workouts: weekWorkoutsByDate.get(selectedDateKey) ?? [],
+        mealCount: todayMealLogs.length,
+        hasCondition: Boolean(selectedCondition),
+      }),
+    [weekSchedulesByDate, trainingLogsByDate, weekSportLogsByDate, weekWorkoutsByDate, selectedDateKey, todayMealLogs, selectedCondition],
+  )
+  const daySummaryStatuses = [weekActivityStatus, trainingLogsStatus, mealLogsStatus, dailyConditionsStatus]
+  const daySummaryIsLoading = daySummaryStatuses.includes('loading')
+  const daySummaryHasFailure = daySummaryStatuses.includes('failed')
+  const calorieRemaining = calculateRemaining(todayMealTotals.calories, periodizationTarget.calorieTarget)
+  const monthlyPace = calculateMonthlyPace(currentMonthTrainingCount, goals.monthlyTrainingGoal, today)
   const selectedDateShortLabel = useMemo(() => formatSelectedDateShort(selectedDateKey), [selectedDateKey])
   const calorieCardTitle = isViewingToday ? '今日のカロリー' : `${selectedDateShortLabel}のカロリー`
 
@@ -793,6 +813,40 @@ export function Dashboard({
             )
           })}
         </div>
+        {/* 中身の見直し（2026年12月10日）：選んだ日に何の予定があり、何を記録したかを文字で出す
+            （点だけでは種類が分からないため）。週の帯で表示中の週に、選んだ日があるときだけ出す。 */}
+        {weekDates.some(({ dateKey }) => dateKey === selectedDateKey) ? (
+          <dl className="week-strip__day-summary">
+            <div>
+              <dt>予定</dt>
+              <dd>
+                {weekActivityStatus === 'loading'
+                  ? '読み込み中…'
+                  : weekActivityStatus === 'failed'
+                    ? '読み込めませんでした'
+                    : selectedDaySummary.planned.length > 0
+                      ? selectedDaySummary.planned.join('、')
+                      : 'なし'}
+              </dd>
+            </div>
+            {selectedDateKey <= todayString ? (
+              <div>
+                <dt>記録</dt>
+                <dd>
+                  {selectedDaySummary.done.length > 0
+                    ? `${selectedDaySummary.done.join('・')}${daySummaryHasFailure ? '（一部を読み込めませんでした）' : ''}`
+                    : daySummaryIsLoading
+                      ? '読み込み中…'
+                      : daySummaryHasFailure
+                        ? '読み込めませんでした'
+                        : isViewingToday
+                          ? 'まだありません（下の＋から記録できます）'
+                          : 'なし'}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
         {/* 画面の整理（2026年11月6日）：リングの定義は畳んでおき、押したときだけ出す（プログレッシブ・ディスクロージャ） */}
         <details className="week-strip__achievement-legend">
           <summary>輪と点の見方</summary>
@@ -856,6 +910,24 @@ export function Dashboard({
             <span className="calorie-ring__goal reveal-fade">/ {periodizationTarget.calorieTarget} kcal</span>
           </div>
         </div>
+        {/* 中身の見直し（2026年12月10日）：食べた量だけでなく、目標まであとどれだけかを出す */}
+        {calorieRemaining.kind !== 'none' && goalsStatus === 'loaded' && mealLogsStatus === 'loaded' && selectedDateKey <= todayString ? (
+          <p className="calorie-card__remaining">
+            {todayMealLogs.length === 0 ? (
+              <>{isViewingToday ? '今日' : 'この日'}の食事の記録はまだありません</>
+            ) : calorieRemaining.kind === 'remaining' ? (
+              <>
+                目標まであと <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal
+              </>
+            ) : calorieRemaining.kind === 'reached' ? (
+              <>目標ちょうどです</>
+            ) : (
+              <>
+                目標を <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal 超えています
+              </>
+            )}
+          </p>
+        ) : null}
         {periodizationTarget.isAdjusted && goals.dailyCalorieGoal > 0 ? (
           <p className="calorie-card__adjustment-note">
             試合前調整 {periodizationTarget.calorieTarget >= goals.dailyCalorieGoal ? '+' : ''}
@@ -984,6 +1056,10 @@ export function Dashboard({
           {/* 画面の整理（2026年11月6日）：「直近の記録」と「今週の総挙上重量」のタイルを外した
               （総挙上重量はグラフ画面の総ボリュームと重なるため）。 */}
         </div>
+        {/* 中身の見直し（2026年12月10日）：今日の体調をまだ記録していないときは、そのことを伝える */}
+        {isViewingToday && dailyConditionsStatus === 'loaded' && !selectedCondition ? (
+          <p className="stats-card__today-note">今日の体調はまだ記録していません</p>
+        ) : null}
       </section>
 
       <section className="home-section">
@@ -998,6 +1074,16 @@ export function Dashboard({
           <div className="progress-meter" aria-label="今月のトレーニング進捗">
             <div className="progress-meter__fill" style={{ width: `${monthlyAchievementRate}%` }} />
           </div>
+          {/* 中身の見直し（2026年12月10日）：あと何回・残り何日・週に何回のペースが要るかを出す */}
+          {/* 目標と記録を読み込めたときだけ出す（仮の目標や、0件として数えた回数で言い切らない）。
+              残りが7日より少ないときは、週あたりの回数は出さない（残り回数より大きな数になるため） */}
+          {monthlyPace && goalsStatus === 'loaded' && trainingLogsStatus === 'loaded' ? (
+            <p className="goal-strip__pace">
+              {monthlyPace.remaining === 0
+                ? '今月の目標を達成しました'
+                : `あと${monthlyPace.remaining}回・残り${monthlyPace.daysLeft}日${monthlyPace.daysLeft >= 7 ? `（達成には週${monthlyPace.perWeek}回）` : ''}`}
+            </p>
+          ) : null}
         </div>
       </section>
 

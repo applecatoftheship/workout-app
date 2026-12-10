@@ -208,3 +208,11 @@
   width: 18px;
   height: 18px;
 }
+
+/* 中身の見直し（2026年12月10日）：数字の意味を言葉で添える */
+.acwr-card__meaning {
+  margin: 0 0 4px;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
