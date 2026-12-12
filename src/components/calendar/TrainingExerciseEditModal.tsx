@@ -45,6 +45,8 @@ import './TrainingExercise.css'
 import './CalendarForms.css'
 import { InlineRestTimer } from '../timer/InlineRestTimer'
 import { primeRestAudio } from '../timer/restSignals'
+import { tapHaptic } from '../../utils/haptics'
+import { useScreenWakeLock } from '../../hooks/useScreenWakeLock'
 import { calculatePlates, formatPlates, BAR_WEIGHT_KG } from '../../utils/plateHelpers'
 
 // スプリント3（MD基準の栄養・トレーニング調整、2026年8月18日）由来。
@@ -129,6 +131,9 @@ export function TrainingExerciseEditModal({
   const [previousRecord, setPreviousRecord] = useState<LatestExerciseRecord | null>(null)
   // 自動休憩タイマー：最後にセットを完了にした時刻（まだ無ければ null）
   const [restStartedAt, setRestStartedAt] = useState<number | null>(null)
+  // 記録中は画面を消さない（2026年12月13日）：種目を選んでセットを入力している間だけ。
+  // 休憩タイマーの終わりを、画面が消えて見逃すのを防ぐ。
+  useScreenWakeLock(Boolean(selectedExerciseId))
   const [errors, setErrors] = useState<FormErrors>({})
   const [summaryError, setSummaryError] = useState<string | null>(null)
   // シェイク（2026年11月30日）：保存を押すたびに数を増やし、エラー文の key にして出し直す（出るたびに1回揺れる）
@@ -279,6 +284,7 @@ export function TrainingExerciseEditModal({
     // 自動休憩タイマー（2026年12月10日）：セットを完了にしたら、休憩のカウントダウンを始める。
     // 音を鳴らせるよう、この操作の中で音の準備をしておく。完了を外したときは始めない。
     if (rows[index] && !rows[index].done) {
+      tapHaptic()
       primeRestAudio()
       setRestStartedAt(Date.now())
     }

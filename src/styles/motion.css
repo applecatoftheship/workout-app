@@ -80,3 +80,23 @@
     animation: none;
   }
 }
+
+/* 画面の切り替えの動き（View Transitions、2026年12月13日）：下のメニューで画面を移るとき、
+   前の画面と次の画面を短く重ねてつなぐ。下のメニューは動かさない。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+
+.bottom-nav {
+  view-transition-name: bottom-nav;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
