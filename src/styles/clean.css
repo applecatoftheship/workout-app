@@ -2,7 +2,7 @@
    Inspicado の実例（Cal AI のホーム・進み具合の画面）を参考にした見た目：
    ・カードは白、線なし、薄くぼかした影、大きな角丸（24px）
    ・文字は黒と灰色の2色。数字は太く大きく
-   ・主なボタンと＋は黒。下のメニューは浮いた白い帯
+   ・主なボタンと＋は黒。下のメニューは画面の下端に付けた白い帯（ほかの見た目と同じ位置）
    ・切り替え（期間など）は灰色の溝に白い札
    値は tokens.css の :root[data-skin='clean'] から取る。ほかの見た目には何も当てない。 */
 
@@ -134,16 +134,7 @@
     stroke-dasharray: 4 4;
   }
 
-  /* ---- 下のメニュー：浮いた白い帯と、黒い丸の＋ ---- */
-  .bottom-nav {
-    left: 12px;
-    right: 12px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    padding: 6px 6px;
-    border-top: 0;
-    border-radius: 32px;
-    box-shadow: 0 8px 28px rgba(17, 17, 20, 0.12);
-  }
+  /* ---- 下のメニュー：ほかの見た目と同じく画面の下端に付けた白い帯（2026年12月15日、浮いた帯をやめた）と、黒い丸の＋ ---- */
 
   .bottom-nav__item--active {
     color: var(--color-text-primary);
