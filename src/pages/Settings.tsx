@@ -336,7 +336,7 @@ export function Settings({
         </div>
         {/* 着せ替え（2026年12月15日）：今までの見た目（ダーク・ライト）は残し、別の着せ替えとして選べるようにする。
             ポップ＝中の名前 liveru（もとにしたデザインシステム「ライブル」から）、クリーン＝中の名前 clean（Inspicado の実例 Cal AI を参考）。
-            「なし」を選ぶと、着せ替えを選ぶ前の見た目（ダークかライト）に戻る。 */}
+            「デフォルト」（2026年12月15日に「なし」から名前を変えた）を選ぶと、着せ替えを選ぶ前の見た目（ダークかライト）に戻る。 */}
         <div className="settings-row settings-row--stack">
           <div>
             <p className="settings-row__label" id="settings-skin-label">着せ替え</p>
@@ -350,7 +350,7 @@ export function Settings({
           </div>
           <div className="settings-skin-picker" role="radiogroup" aria-labelledby="settings-skin-label">
             {([
-              { value: null, label: 'なし' },
+              { value: null, label: 'デフォルト' },
               { value: 'liveru', label: 'ポップ' },
               { value: 'clean', label: 'クリーン' },
             ] as const).map((option) => {
