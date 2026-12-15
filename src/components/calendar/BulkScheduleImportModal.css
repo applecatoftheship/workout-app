@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--divider);
 }
 
 .bulk-import-modal__header h3 {
@@ -34,7 +34,7 @@
 .bulk-import-modal__footer {
   flex-shrink: 0;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--color-border);
+  border-top: var(--divider);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -70,7 +70,7 @@
   padding: 10px;
   border-radius: var(--radius-sm);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   font-family: var(--font-base);
   font-size: var(--font-size-caption);
   white-space: pre-wrap;
@@ -81,7 +81,7 @@
 .bulk-import-modal__table-wrapper {
   overflow-x: auto;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
 }
 
 .bulk-import-modal__table {
@@ -94,7 +94,7 @@
 .bulk-import-modal__table td {
   padding: 6px 8px;
   text-align: left;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--divider);
   white-space: nowrap;
 }
 
@@ -150,7 +150,7 @@
 }
 
 .bulk-import-modal__day {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   background: var(--color-bg-elevated);

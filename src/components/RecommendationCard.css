@@ -32,7 +32,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 7px 0;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--divider);
 }
 
 .recommendation-card__item:first-child {
@@ -144,7 +144,7 @@
 .recommendation-card__block + .recommendation-card__block {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--divider);
 }
 
 .recommendation-card__rule summary {

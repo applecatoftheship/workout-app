@@ -44,7 +44,7 @@
 }
 
 .login-card__field input {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 10px 12px;
   /* iOS Safariの16px未満input自動拡大対策（不具合対応、2026年8月26日） */

@@ -81,7 +81,7 @@
 }
 
 .settings-row + .settings-row {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--divider);
 }
 
 .settings-row__label {
@@ -192,7 +192,7 @@
   padding: 12px;
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
 }
 
 .settings-guide__title {
@@ -222,7 +222,7 @@
 .settings-form + .settings-form {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--divider);
 }
 
 .settings-form__label {
@@ -260,7 +260,7 @@
 }
 
 .settings-form__input {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 10px 12px;
   /* iOS Safariの16px未満input自動拡大対策（Login.cssと同じ既存パターン） */

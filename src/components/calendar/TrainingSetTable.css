@@ -34,7 +34,7 @@
 
 .training-set-table__row {
   padding: var(--space-xs) var(--space-md);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
 }
@@ -52,7 +52,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg-surface);
   color: var(--color-text-muted);
@@ -94,7 +94,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 8px 6px;
   background: var(--color-bg-surface);
@@ -116,7 +116,7 @@
 
 .training-set-table__add {
   align-self: stretch;
-  border: 1px dashed var(--color-border);
+  border: var(--stroke-box) dashed var(--color-border);
   border-radius: var(--radius-md);
   padding: 10px;
   background: transparent;

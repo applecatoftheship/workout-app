@@ -177,7 +177,7 @@
 }
 
 .progress-graph__metric {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 8px;
   background: var(--color-bg-base);
@@ -224,7 +224,7 @@
   /* アールデコ調UI刷新 Phase2（2026年9月19日）：グリッド線にゴールドの
      ほのかな暖色トーンを乗せる（純粋な--color-borderから15%だけ寄せる程度の
      微調整で、視認性・コントラストへの影響は最小限にしている）。 */
-  stroke: var(--color-border);
+  stroke: var(--chart-grid);
   stroke-width: 1;
 }
 
@@ -468,7 +468,7 @@
   /* アールデコ調UI刷新 Phase2（2026年9月19日）：ツールチップの境界線に
      ゴールドアクセントを加える（panel-cardより強め40%、小さな要素なので
      視認性を優先）。 */
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   font-size: var(--font-size-body-sm);
   color: var(--color-text-primary);
 }
@@ -567,7 +567,7 @@
   min-width: 0;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   background: var(--color-bg-elevated);
   color: var(--color-text-primary);
 }
@@ -620,7 +620,7 @@
   margin-top: 4px;
   padding: 6px 12px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   background: transparent;
   color: var(--color-text-secondary);
   font-size: var(--font-size-body-sm);

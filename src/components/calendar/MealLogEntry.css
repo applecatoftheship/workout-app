@@ -27,7 +27,7 @@
   padding: var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   box-shadow: var(--shadow-card);
 }
 
@@ -77,7 +77,7 @@
   padding: var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
 }
 
 .meal-food-item-card__head {

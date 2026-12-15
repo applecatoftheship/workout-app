@@ -1,0 +1,641 @@
+/* ライブルの見た目（2026年12月13日）。
+   Johnさんのデザインシステム「ライブル」（https://claude.ai/artifact/BdyHouAtvt5Z2h73pQyYQ8）の決まりを、
+   明るいテーマ（data-theme="light"）に当てる。暗いテーマには何も当てない。
+   3つの約束：線は ink の1色で太さは 3px・2.5px だけ／影はぼかさず真下にずらす／色は平らに塗る。
+   値は tokens.css の変数（--stroke-ui・--shadow-md など）から取る。 */
+
+:root[data-theme='light'] {
+  /* ---- 地：薄い紫に点の模様（ink の 9%、22px 間隔）---- */
+  body {
+    background-color: var(--color-bg-base);
+    background-image: radial-gradient(rgb(35 25 61 / 0.09) 1.5px, transparent 1.6px);
+    background-size: 22px 22px;
+  }
+
+  /* ---- 文字：見出し・ボタン・数字は 900 ---- */
+  h1,
+  h2,
+  h3,
+  button,
+  .metric-value,
+  .panel-card__title,
+  .home-section__title {
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* ---- 箱：ink の線＋ずらした影 ---- */
+  .panel-card,
+  .modal,
+  .stat-card,
+  .week-strip__day-summary {
+    border: var(--stroke-ui) solid var(--color-ink);
+  }
+
+  .stat-card,
+  .week-strip__day-summary {
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stats-card.home-section .stat-card {
+    background: var(--color-bg-surface);
+    border-radius: var(--radius-md);
+  }
+
+  .modal {
+    box-shadow: 0 7px 0 var(--color-ink);
+  }
+
+  /* ---- 画面の見出し：黄色の札を -1.5 度傾ける ---- */
+  .dashboard-header h1,
+  .progress-graph__header h2 {
+    display: inline-block;
+    padding: 4px 14px;
+    background: var(--color-yellow);
+    border: var(--stroke-ui) solid var(--color-ink);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-1.5deg);
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  /* ---- ボタン：線＋影。押したら影を 0 にして、同じだけ下へ動かす ---- */
+  .btn-primary,
+  .btn-danger,
+  .calendar-detail__button {
+    border: var(--stroke-ui) solid var(--color-ink);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    min-height: 48px;
+    font-size: var(--font-size-body);
+    transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+  }
+
+  .btn-primary:active,
+  .btn-danger:active,
+  .calendar-detail__button:active {
+    transform: translateY(var(--press-md));
+    box-shadow: none;
+  }
+
+  .btn-secondary,
+  .btn-icon,
+  .btn-pill-accent,
+  .calendar-detail__secondary-button,
+  .calendar-detail__category-chip,
+  .record-sheet__option,
+  .inline-rest-timer__button {
+    border: var(--stroke-small) solid var(--color-ink);
+    background: var(--color-bg-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+  }
+
+  .btn-secondary:active,
+  .btn-icon:active,
+  .btn-pill-accent:active,
+  .calendar-detail__secondary-button:active,
+  .calendar-detail__category-chip:active,
+  .record-sheet__option:active,
+  .inline-rest-timer__button:active {
+    transform: translateY(var(--press-sm));
+    box-shadow: none;
+  }
+
+  .calendar-detail__secondary-button.record-form__cancel {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+  }
+
+  /* ---- 入力欄 ---- */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    border: var(--stroke-small) solid var(--color-ink);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+    color: var(--color-ink);
+    font-weight: var(--font-weight-body);
+  }
+
+  /* ---- 下のメニュー：白い地、上に ink の線。選んでいる所は黄色 ---- */
+  .bottom-nav {
+    background: var(--color-bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-top: var(--stroke-ui) solid var(--color-ink);
+  }
+
+  .bottom-nav__item {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-body);
+    border-radius: var(--radius-md);
+    margin: 0 4px;
+    border: var(--stroke-small) solid transparent;
+  }
+
+  .bottom-nav__item--active {
+    background: var(--color-yellow);
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .bottom-nav__record-button {
+    border: var(--stroke-ui) solid var(--color-ink);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+  }
+
+  .bottom-nav__record-button:active {
+    transform: translateY(calc(-14px + var(--press-md)));
+    box-shadow: none;
+  }
+
+  /* ---- 知らせ：ink の地に白い文字、白い縁、角は丸 ---- */
+  .toast {
+    background: var(--color-ink);
+    color: #ffffff;
+    border: var(--stroke-ui) solid #ffffff;
+    border-radius: var(--radius-pill);
+    box-shadow: none;
+    font-weight: var(--font-weight-body);
+  }
+
+  /* ---- 進み具合の棒：溝は lilac、線で囲む ---- */
+  .progress-meter {
+    height: 14px;
+    background: var(--color-lilac);
+    border: var(--stroke-small) solid var(--color-ink);
+  }
+
+  /* ---- 週の帯：選んでいる日は黄色 ---- */
+  .week-strip__cell--selected {
+    background: var(--color-bg-surface);
+    border: var(--stroke-small) solid var(--color-ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .week-strip__cell--selected .week-strip__date {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+
+  /* ---- 画面ごとの箱：線と影を付ける ---- */
+  .calendar-card,
+  .login-card,
+  .record-sheet,
+  .progress-graph__chart-wrapper,
+  .celebration-card {
+    border: var(--stroke-ui) solid var(--color-ink);
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* グラフの画面：外側の箱をやめ、グラフ1つずつを箱にする（箱の中に箱を重ねない） */
+  .progress-graph {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    gap: 24px;
+  }
+
+  .progress-graph__chart-wrapper {
+    border-radius: var(--radius-lg);
+  }
+
+  .bottom-nav__item {
+    white-space: nowrap;
+    margin: 0 2px;
+    padding: 4px 0;
+  }
+
+  /* ---- スイッチ：線で囲み、オンは mint ---- */
+  .toggle-switch {
+    background: var(--color-lilac);
+    box-shadow: inset 0 0 0 var(--stroke-small) var(--color-ink);
+  }
+
+  .toggle-switch--checked {
+    background: var(--color-mint);
+  }
+
+  .toggle-switch__thumb {
+    background: var(--color-bg-surface);
+    box-shadow: 0 0 0 var(--stroke-small) var(--color-ink);
+  }
+
+  /* ---- 押せる物は最低 44×44px ---- */
+  button,
+  select,
+  summary,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']) {
+    min-height: 44px;
+  }
+
+  button {
+    min-width: 44px;
+  }
+
+  /* 7つ並ぶ日のボタンは、幅の狭い端末（375px・320px）で列からはみ出さないよう、最小の幅を付けない */
+  .calendar-day,
+  .week-strip__cell {
+    min-width: 0;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* スイッチは見た目の大きさを保ち、押せる範囲だけ上下に広げる */
+  .toggle-switch {
+    min-height: 0;
+    position: relative;
+  }
+
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    inset: -9px 0;
+  }
+
+  .settings-accent-swatch {
+    width: 44px;
+    height: 44px;
+    border: var(--stroke-small) solid var(--color-ink);
+    box-shadow: none;
+  }
+
+  .settings-accent-swatch--selected {
+    border-width: var(--stroke-ui);
+    box-shadow: var(--shadow-sm), inset 0 0 0 3px #ffffff;
+  }
+
+  .training-set-table__header,
+  .training-set-table__row {
+    grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+
+  .training-set-table__check {
+    width: 44px;
+    height: 44px;
+  }
+
+  .calendar-card {
+    padding: 14px 10px;
+  }
+
+  /* ---- グラフ：目盛りの文字は 12px、光らせない ---- */
+  .progress-graph__axis-label {
+    font-size: 12px;
+    font-weight: var(--font-weight-sub);
+  }
+
+  /* ---- 選んでいる切り替えは黄色（主役の色は、いちばん大事なボタンのために取っておく）---- */
+  .calendar-detail__tab--active,
+  .progress-graph__tab--active,
+  .progress-graph__period-button--active {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+    border: var(--stroke-small) solid var(--color-ink);
+    box-shadow: none;
+    font-weight: var(--font-weight-strong);
+  }
+
+  .calendar-detail__tab,
+  .progress-graph__period-button {
+    border: var(--stroke-small) solid transparent;
+  }
+
+  .calendar-day--today {
+    box-shadow: inset 0 0 0 var(--stroke-small) var(--color-ink);
+  }
+
+  .calendar-day--selected {
+    background: var(--color-yellow);
+    box-shadow: inset 0 0 0 var(--stroke-small) var(--color-ink);
+  }
+
+  .calendar-day--selected .calendar-day__number {
+    color: var(--color-ink);
+  }
+
+  /* ---- 記録画面 ---- */
+  .record-form-modal__header h3 {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .inline-rest-timer {
+    background: var(--color-bg-surface);
+    border: var(--stroke-ui) solid var(--color-ink);
+    box-shadow: var(--shadow-md);
+    padding: 8px 10px;
+  }
+
+  .inline-rest-timer__main {
+    gap: 6px;
+  }
+
+  .inline-rest-timer__time {
+    font-size: 20px;
+  }
+
+  .inline-rest-timer__actions {
+    gap: 4px;
+  }
+
+  .inline-rest-timer__button {
+    padding: 0 6px;
+    box-shadow: none;
+  }
+
+  .inline-rest-timer--finished {
+    border-color: var(--color-ink);
+    background: var(--color-mint);
+  }
+
+  .btn-secondary--sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-caption);
+  }
+
+  .calendar-detail__category-chip--active,
+  .meal-form__segment-button--active,
+  .rest-timer-modal__quick-button--active,
+  .user-profile__preset-item--selected {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+    border: var(--stroke-small) solid var(--color-ink);
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* ---- 起動の画面：地の模様と、題字（白い文字＋ink の縁＋色の板＋小さい札）---- */
+  .splash-screen {
+    background-color: var(--color-bg-base);
+    background-image: radial-gradient(rgb(35 25 61 / 0.09) 1.5px, transparent 1.6px);
+    background-size: 22px 22px;
+  }
+
+  .splash-title {
+    display: inline-block;
+    padding: 8px 14px;
+    background: var(--color-accent);
+    border: 4px solid var(--color-ink);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 7px 0 var(--color-ink);
+    color: #ffffff;
+    -webkit-text-stroke: 5px var(--color-ink);
+    paint-order: stroke fill;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    rotate: -3deg;
+  }
+
+  .splash-subtitle {
+    display: inline-block;
+    padding: 4px 14px;
+    background: var(--color-yellow);
+    border: var(--stroke-small) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+  }
+
+  .splash-tap-hint {
+    color: var(--color-text-secondary);
+    font-weight: 800;
+  }
+
+  .progress-graph__header h2 {
+    align-self: flex-start;
+    margin: 2px 0 6px 2px;
+  }
+
+  /* 色の選択：44px の丸が6つ並ぶので、説明の下の行に回す */
+  .settings-row:has(.settings-accent-swatches) {
+    flex-wrap: wrap;
+  }
+
+  .settings-accent-swatches {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ===== 2026年12月13日、確認担当（画面）の指摘への対応 ===== */
+
+  /* 文字は ink と ink-sub の2色だけ。強調の文字色（--color-accent-text）と、淡い面（--color-accent-soft）は、
+     設定の「アクセントカラー」が inline で入れるため、!important で上書きする。
+     主役の色（--color-accent）は、大事なボタンと進み具合の塗りに残す。 */
+  --color-accent-text: var(--color-ink) !important;
+  --color-accent-soft: var(--color-paper) !important;
+
+  /* 文字のリンクは、色ではなく下線で示す */
+  .btn-text,
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* 主役の色のボタンは1画面に1つ：写真のボタンは白い地にする */
+  .meal-photo-analyze__button {
+    background: var(--color-bg-surface);
+    color: var(--color-ink);
+    border: var(--stroke-small) solid var(--color-ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .meal-photo-analyze__button:active {
+    transform: translateY(var(--press-sm));
+    box-shadow: none;
+  }
+
+  /* 線は ink の1色：部位の色は、左端の線ではなく、丸い印で示す */
+  .training-exercise-form__selected {
+    border: var(--stroke-small) solid var(--color-ink);
+    box-shadow: none;
+  }
+
+  .training-exercise-form__selected-name::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--part-color, transparent);
+    border: 2px solid var(--color-ink);
+    vertical-align: middle;
+  }
+
+  .body-part-volume__item {
+    border: var(--stroke-small) solid var(--color-ink) !important;
+    box-shadow: none;
+  }
+
+  /* 線の無かったボタン・札を囲む */
+  .button,
+  .acwr-badge,
+  .md-badge,
+  .calendar-detail__badge {
+    border: var(--stroke-small) solid var(--color-ink);
+  }
+
+  .button {
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* 主なボタン（--primary）と危険なボタン（--danger）の色分けは残す */
+  .button:not(.button--primary):not(.button--danger) {
+    background: var(--color-bg-surface);
+    color: var(--color-ink);
+  }
+
+  .button:active {
+    transform: translateY(var(--press-sm));
+    box-shadow: none;
+  }
+
+  .splash-ring__track {
+    stroke: var(--color-lilac);
+  }
+
+  .splash-ring__arc {
+    stroke: var(--color-ink);
+  }
+
+  /* 折れ：最後の行に1〜2文字だけ残らないようにする（text-wrap: pretty。Safari 26・Chrome が対応） */
+  p,
+  li,
+  dd,
+  summary,
+  .settings-row__label {
+    text-wrap: pretty;
+  }
+
+  /* 補足の文は 700（本文 800 と強弱を付ける） */
+  .settings-row__description,
+  .recommendation-card__reason,
+  .recommendation-card__parts-caption,
+  .acwr-card__message,
+  .acwr-card__meaning,
+  .calendar-detail__description,
+  .week-strip__achievement-legend {
+    font-weight: var(--font-weight-sub);
+  }
+
+  /* 設定の行：文が狭くなるときは、ボタンを次の行に回す */
+  .settings-row {
+    flex-wrap: wrap;
+  }
+
+  .settings-row > :first-child {
+    flex: 1 1 190px;
+    min-width: 0;
+  }
+
+  /* グラフの日付：6個以上並ぶときは、1つおきに出す（太い字で隣とつながって読めるため） */
+  /* 後ろから数えて偶数番目を隠す（最後＝いちばん新しい日付は必ず残す） */
+  .progress-graph__labels--positioned:has(span:nth-child(6)) span:nth-last-child(even) {
+    display: none;
+  }
+
+  /* セットの行：箱の中の行なので影は付けず、行の間を空ける */
+  .training-set-table__row {
+    box-shadow: none;
+  }
+
+  .training-set-table__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ===== 2026年12月13日、確認担当の2回目の指摘への対応 ===== */
+
+  /* 2〜3行の短い文は、行の長さをそろえる（最後の行に2〜3文字だけ残さない） */
+  .acwr-card__meaning,
+  .acwr-card__message,
+  .recommendation-card__reason,
+  .recommendation-card__note,
+  .recommendation-card__parts-caption,
+  .settings-row__description,
+  .calendar-detail__description {
+    text-wrap: balance;
+  }
+
+  /* 文字のリンク（ホームの2本など）にも下線を付ける */
+  .detail-link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* 線は ink の1色：選んだ部位の下線も ink */
+  .recommendation-card__part--target {
+    border-bottom-color: var(--color-ink);
+  }
+
+  /* 今日の印：強調の文字色を ink にしたので、日付の丸を ink の線で囲んで示す */
+  .week-strip__cell--today:not(.week-strip__cell--selected) .week-strip__date {
+    box-shadow: 0 0 0 var(--stroke-small) var(--color-ink);
+    border-radius: 50%;
+  }
+
+  /* 箱の中に並ぶ行（スワイプできる行）には影を付けない */
+  .swipeable-row {
+    box-shadow: none;
+  }
+
+  /* カレンダーの日の見出しの行：見出しを折らず、狭いときはボタンを次の行に回す */
+  .calendar-detail__section-header {
+    flex-wrap: wrap;
+  }
+
+  .calendar-detail__section-header h4 {
+    white-space: nowrap;
+  }
+
+  /* 幅の狭い端末（350px 以下）：体調の3つの箱を縦に並べ、見方とリンクを2行に分ける */
+  @media (max-width: 350px) {
+    .stats-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .week-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .week-strip > .week-strip__calendar-link {
+      justify-self: start;
+    }
+  }
+
+  /* 休憩タイマーは行の上に重なるので、まわりを白で囲み、下の行の線と重なって見えないようにする */
+  .inline-rest-timer {
+    box-shadow: var(--shadow-md), 0 0 0 8px var(--color-bg-surface);
+  }
+}

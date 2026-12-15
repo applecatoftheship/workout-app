@@ -25,18 +25,18 @@
   /* Light（デフォルト） */
   /* 2026年11月1日：灰色系をRadix slate（@radix-ui/colors@3.0.0 slate.css）に置換。
      背景とカードの差・カードと内側カードの区別・薄い文字のコントラストを確保する。 */
-  --color-bg-base: #F0F0F3;
-  --color-bg-surface: #FFFFFF;
-  --color-bg-elevated: #F0F0F3;
-  --color-border: #CDCED6;
-  --color-ring-track: #D9D9E0;
-  --color-text-primary: #1C2024;
-  --color-text-secondary: #60646C;
+  --color-bg-base: #f3edff;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #f4efff;
+  --color-border: #23193d;
+  --color-ring-track: #efe8ff;
+  --color-text-primary: #23193d;
+  --color-text-secondary: #5b5276;
   /* 2026年11月2日：薄い文字が背景によって3.3〜3.8:1と基準（4.5）を下回っていたため、
      Radix の文字用の段（slate11）に揃えた。secondary と同じ値になり、強弱は大きさ・太さで付ける。 */
-  --color-text-muted: #60646C;
+  --color-text-muted: #5b5276;
   /* 入力欄の例示・前回値（placeholder）専用。入力した値と見分けるため、あえて薄くする。 */
-  --color-text-placeholder: #80838D;
+  --color-text-placeholder: #8a83a3;
   --color-accent: #E85D2C;
   --color-accent-soft: #FBE2D3;
   --color-accent-text: #A8391A;
@@ -44,28 +44,28 @@
   --color-data: #0D74CE;
   --color-data-soft: #E6F4FE;
   --color-pfc-protein: #6550B9;
-  --color-success: #2E7D4F;
-  --color-success-soft: #E1F3E7;
-  --color-success-text: #1E5C3A;
-  --color-warning: #B9791E;
-  --color-warning-soft: #FBEEDA;
-  --color-warning-text: #7A4C0F;
-  --color-danger: #B4443C;
-  --color-danger-soft: #F8E6E4;
-  --color-danger-text: #7A2C26;
-  --color-nav-bg: rgba(255, 255, 255, 0.82);
-  --shadow-card: 0 1px 2px rgba(20,20,20,0.04), 0 8px 24px rgba(20,20,20,0.05);
+  --color-success: #1f9d63;
+  --color-success-soft: #dff5ea;
+  --color-success-text: #14693f;
+  --color-warning: #ffcd3c;
+  --color-warning-soft: #fff3c9;
+  --color-warning-text: #6b4e00;
+  --color-danger: #e0244f;
+  --color-danger-soft: #fde3e9;
+  --color-danger-text: #b3123a;
+  --color-nav-bg: #ffffff;
+  --shadow-card: 0 5px 0 #23193d;
   /* グラフのネオン発光演出（2026年9月19日）：主データ線に適用するdrop-shadowの
      ぼかし幅。--color-deco-gold等とは異なり、これは意図的にテーマごとに値を
      変える（ライトモードでダークと同じ強さの発光を使うと「インクのにじみ」の
      ように見えるため控えめにする）。 */
-  --chart-glow-blur: 2px;
+  --chart-glow-blur: 0px;
 
   /* Radius */
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
 
   /* Spacing */
@@ -76,12 +76,12 @@
   --space-xl: 24px;
 
   /* Typography */
-  --font-base: 'Inter', -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  --font-base: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
   /* アールデコ調UI刷新 Phase1（2026年9月19日）：数値表示専用フォント。
      .metric-value（下記参照）にのみ適用し、本文全体のフォントは変更しない。
      Montserratはラテン文字のみのフォントのため、和文・記号等のフォールバックは
      --font-baseにそのまま委ねる。 */
-  --font-numeric: 'Montserrat', var(--font-base);
+  --font-numeric: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
   /* UIブラッシュアップPhase4（2026年9月19日）：スケール拡張。2026年9月18日の
      Phase1では、既存の--font-size-caption(11px)〜--font-size-metric-lg(30px)の
      刻み幅に対して、実際にハードコードされていた値（週間ストリップの
@@ -95,15 +95,37 @@
      ある。このコミットでは値が完全一致する箇所のみ置き換え（MonthlyCalendar.cssの
      calendar-day__item-badge、8pxで完全一致）、他は今後の置き換え候補として
      ハードコードのまま残している。 */
-  --font-size-micro: 8px;
-  --font-size-caption: 11px;
-  --font-size-body-sm: 12.5px;
-  --font-size-body: 13.5px;
+  --font-size-micro: 12px;
+  --font-size-caption: 12px;
+  --font-size-body-sm: 13px;
+  --font-size-body: 15px;
   --font-size-title: 18px;
   --font-size-metric: 26px;
   --font-size-metric-lg: 30px;
   --font-size-display: 40px;
+  /* ライブル（2026年12月13日）：デザインシステム「ライブル」の決まりを、明るいテーマに当てた。
+     線は ink（--color-border）の1色で太さは3つ、影はぼかさず真下にずらす、色は平らに塗る。
+     暗いテーマは今までの値のまま（下の2つのブロックで、同じ変数に元の値を入れている）。 */
+  --color-ink: #23193d;
+  --color-yellow: #ffcd3c;
+  --color-mint: #3ccf8e;
+  --color-lilac: #efe8ff;
+  --color-paper: #fffaf3;
+  --stroke-ui: 3px;
+  --stroke-small: 2.5px;
+  --stroke-box: 2.5px;
+  --divider: 2px dotted rgb(35 25 61 / 0.18);
+  --shadow-sm: 0 3px 0 #23193d;
+  --shadow-md: 0 4px 0 #23193d;
+  --shadow-lg: 0 5px 0 #23193d;
+  --press-sm: 3px;
+  --press-md: 4px;
+  --font-weight-body: 800;
+  --font-weight-sub: 700;
+  --font-weight-strong: 900;
+  --chart-grid: rgb(35 25 61 / 0.14);
 }
+
 
 /* データ色（2026年11月1日、John承認）：アクセント色（ボタン等、既定ティール）とデータ色（グラフ・
    進捗、旧ティール #4ECDC4/#1D9C93）がほぼ同じ色で見分けられなかったため、データ色を青
@@ -146,6 +168,26 @@
     --color-nav-bg: rgba(24, 25, 27, 0.82);
     --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.35);
     --chart-glow-blur: 4px;
+    --stroke-ui: 1px;
+    --stroke-small: 1.5px;
+    --stroke-box: 1px;
+    --divider: 1px solid var(--color-border);
+    --shadow-sm: var(--shadow-card);
+    --shadow-md: var(--shadow-card);
+    --shadow-lg: var(--shadow-card);
+    --press-sm: 0px;
+    --press-md: 0px;
+    --font-weight-body: 400;
+    --font-weight-sub: 400;
+    --font-weight-strong: 700;
+    --chart-grid: var(--color-border);
+    --radius-xl: 24px;
+    --font-base: 'Inter', -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    --font-numeric: 'Montserrat', var(--font-base);
+    --font-size-micro: 8px;
+    --font-size-caption: 11px;
+    --font-size-body-sm: 12.5px;
+    --font-size-body: 13.5px;
   }
 }
 
@@ -178,6 +220,26 @@
   --color-nav-bg: rgba(24, 25, 27, 0.82);
   --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.35);
   --chart-glow-blur: 4px;
+  --stroke-ui: 1px;
+  --stroke-small: 1.5px;
+  --stroke-box: 1px;
+  --divider: 1px solid var(--color-border);
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-card);
+  --press-sm: 0px;
+  --press-md: 0px;
+  --font-weight-body: 400;
+  --font-weight-sub: 400;
+  --font-weight-strong: 700;
+  --chart-grid: var(--color-border);
+  --radius-xl: 24px;
+  --font-base: 'Inter', -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  --font-numeric: 'Montserrat', var(--font-base);
+  --font-size-micro: 8px;
+  --font-size-caption: 11px;
+  --font-size-body-sm: 12.5px;
+  --font-size-body: 13.5px;
 }
 
 .metric-value {

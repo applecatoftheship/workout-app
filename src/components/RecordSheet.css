@@ -57,7 +57,7 @@
 }
 
 .record-sheet__option {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-base);
   padding: 16px 8px;

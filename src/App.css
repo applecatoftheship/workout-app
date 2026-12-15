@@ -106,6 +106,6 @@
 
 .accordion-body {
   padding: 0 16px 14px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--divider);
   padding-top: 12px;
 }

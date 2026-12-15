@@ -6,7 +6,8 @@ export const CHART_WIDTH = 300
 export const CHART_HEIGHT = 180
 export const MARGIN_TOP = 16
 export const MARGIN_BOTTOM = 16
-export const MARGIN_LEFT = 34
+// 2026年12月13日：目盛りの文字を 12px にしても「6,000」「100%」が切れないよう、34 から広げた
+export const MARGIN_LEFT = 42
 export const MARGIN_RIGHT = 12
 export const DISPLAY_WIDTH = CHART_WIDTH - MARGIN_LEFT - MARGIN_RIGHT
 export const DISPLAY_HEIGHT = CHART_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM

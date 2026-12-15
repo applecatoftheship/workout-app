@@ -9,7 +9,7 @@
   padding: var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   margin-bottom: var(--space-sm);
 }
 
@@ -23,7 +23,7 @@
   padding: var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   box-shadow: var(--shadow-card);
 }
 
@@ -73,7 +73,7 @@
   padding: var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   /* 2026年11月1日：選んだ種目の部位の色を左端の線で示す（--part-color は TSX で指定） */
   box-shadow: inset 4px 0 0 var(--part-color, transparent);
 }

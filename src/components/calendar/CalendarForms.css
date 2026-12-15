@@ -42,7 +42,7 @@
   padding: var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
 }
 
 .calendar-detail__meal-totals {
@@ -109,7 +109,7 @@
 
 .calendar-detail__edit-button,
 .calendar-detail__delete-button {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
   color: var(--color-accent-text);
@@ -183,7 +183,7 @@
   padding: var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
 }
 
 /* 食事編集モーダルのセクション見出し（2026年8月30日、MealLogEditModal.tsxの
@@ -232,7 +232,7 @@
 .calendar-detail__field input,
 .calendar-detail__field select,
 .calendar-detail__field textarea {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   background: var(--color-bg-surface);
@@ -285,7 +285,7 @@
 }
 
 .calendar-detail__category-chip {
-  border: 1px solid var(--color-border);
+  border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
   color: var(--color-text-secondary);
