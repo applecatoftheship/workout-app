@@ -7,7 +7,7 @@ import { BadgeGallery } from '../components/BadgeGallery'
 import type { RecordModalRequest } from '../components/RecordFormModal'
 import type { Goals } from '../api/goals'
 import type { AccentColorId, DailyCondition, DateString, FirstDayOfWeek, MealLog, Profile, TrainingLog } from '../types'
-import type { Theme } from '../hooks/useTheme'
+import { readThemeBeforeLiveru, rememberThemeBeforeLiveru, type Theme } from '../hooks/useTheme'
 import { usePushSubscription } from '../hooks/usePushSubscription'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
@@ -327,10 +327,35 @@ export function Settings({
           <div>
             <p className="settings-row__label">ダークモード</p>
             <p className="settings-row__description">
-              {theme === 'dark' ? '現在ダークモードです' : '現在ライトモードです'}（選択内容は保存され、リロード後も維持されます）
+              {theme === 'liveru'
+                ? '現在は着せ替え「ライブル」です（オンにすると、着せ替えは外れてダークモードになります）'
+                : `${theme === 'dark' ? '現在ダークモードです' : '現在ライトモードです'}（選択内容は保存され、リロード後も維持されます）`}
             </p>
           </div>
           <ToggleSwitch checked={theme === 'dark'} onChange={(checked) => setTheme(checked ? 'dark' : 'light')} label="ダークモード" />
+        </div>
+        {/* 着せ替え「ライブル」（2026年12月15日）：今までの見た目（ダーク・ライト）は残し、別の着せ替えとして選べるようにする */}
+        <div className="settings-row">
+          <div>
+            <p className="settings-row__label">着せ替え「ライブル」</p>
+            <p className="settings-row__description">
+              {theme === 'liveru'
+                ? 'オフにすると、オンにする前の見た目（ダークかライト）に戻ります'
+                : 'オンにすると、ライブルの見た目と並びに切り替わります'}
+            </p>
+          </div>
+          <ToggleSwitch
+            checked={theme === 'liveru'}
+            onChange={(checked) => {
+              if (checked) {
+                rememberThemeBeforeLiveru(theme)
+                setTheme('liveru')
+              } else {
+                setTheme(readThemeBeforeLiveru())
+              }
+            }}
+            label="着せ替えをライブルにする"
+          />
         </div>
         <div className="settings-row">
           <div>

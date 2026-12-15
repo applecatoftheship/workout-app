@@ -22,29 +22,29 @@
       media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- ライブルの書体（M PLUS Rounded 1c、700・800・900）。読み込めないときは、端末の丸ゴシックで出す。 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- 画面の最初の表示を待たせないよう、印刷用として読み込み、読み終わってから画面用に切り替える
-         （head の stylesheet は、読み終わるまでブラウザが描画を待つため。電波の弱い所で画面が出なくなるのを防ぐ） -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <meta name="theme-color" content="#f3edff" />
-    <!-- 描き始める前にテーマを決める（保存が無ければ明るいテーマ＝ライブル）。useTheme.ts と同じ決め方。 -->
+    <meta name="theme-color" content="#111827" />
+    <!-- 着せ替え「ライブル」（2026年12月15日）：ライブルを選んでいる人だけ、描き始める前に見た目と書体を決める。
+         ほかのテーマは今までどおり（useTheme.ts が決める）。書体は印刷用として読み込み、読み終わってから画面用に切り替える
+         （head の stylesheet は、読み終わるまでブラウザが描画を待つため）。 -->
     <script>
       try {
-        document.documentElement.dataset.theme = localStorage.getItem('workout-app:theme-v2') === 'dark' ? 'dark' : 'light'
-      } catch (e) {
-        document.documentElement.dataset.theme = 'light'
-      }
+        if (localStorage.getItem('workout-app:theme') === 'liveru') {
+          document.documentElement.dataset.theme = 'light'
+          document.documentElement.dataset.skin = 'liveru'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3edff')
+          var liveruFont = document.createElement('link')
+          liveruFont.id = 'liveru-font'
+          liveruFont.rel = 'stylesheet'
+          liveruFont.media = 'print'
+          liveruFont.onload = function () { this.media = 'all' }
+          liveruFont.href = 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap'
+          document.head.appendChild(liveruFont)
+        }
+      } catch (e) {}
     </script>
     <meta name="description" content="ワークアウト記録と進捗管理を行うシンプルなPWAです。" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Workout App" />
     <title>Workout App</title>
   </head>

@@ -6,10 +6,15 @@ export const CHART_WIDTH = 300
 export const CHART_HEIGHT = 180
 export const MARGIN_TOP = 16
 export const MARGIN_BOTTOM = 16
-// 2026年12月13日：目盛りの文字を 12px にしても「6,000」「100%」が切れないよう、34 から広げた
-export const MARGIN_LEFT = 42
 export const MARGIN_RIGHT = 12
-export const DISPLAY_WIDTH = CHART_WIDTH - MARGIN_LEFT - MARGIN_RIGHT
+// 2026年12月15日：着せ替え「ライブル」では目盛りの文字が 12px と大きいため、左の余白を 34 から 42 に広げる。
+// 今までの見た目では 34 のまま。setChartSkin で切り替える（ES モジュールの let は、読み込んだ側にも反映される）。
+export let MARGIN_LEFT = 34
+export let DISPLAY_WIDTH = CHART_WIDTH - MARGIN_LEFT - MARGIN_RIGHT
+export function setChartSkin(isLiveru: boolean) {
+  MARGIN_LEFT = isLiveru ? 42 : 34
+  DISPLAY_WIDTH = CHART_WIDTH - MARGIN_LEFT - MARGIN_RIGHT
+}
 export const DISPLAY_HEIGHT = CHART_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM
 
 export function formatShortDate(date: string) {

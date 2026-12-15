@@ -30,9 +30,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        // 2026年12月13日：ライブルの地の色（index.html の theme-color と同じ）
-        background_color: '#f3edff',
-        theme_color: '#f3edff',
+        background_color: '#ffffff',
+        theme_color: '#111827',
         icons: [
           {
             src: '/icons/icon-192.svg',

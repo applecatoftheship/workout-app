@@ -25,6 +25,184 @@
   /* Light（デフォルト） */
   /* 2026年11月1日：灰色系をRadix slate（@radix-ui/colors@3.0.0 slate.css）に置換。
      背景とカードの差・カードと内側カードの区別・薄い文字のコントラストを確保する。 */
+  --color-bg-base: #F0F0F3;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-elevated: #F0F0F3;
+  --color-border: #CDCED6;
+  --color-ring-track: #D9D9E0;
+  --color-text-primary: #1C2024;
+  --color-text-secondary: #60646C;
+  /* 2026年11月2日：薄い文字が背景によって3.3〜3.8:1と基準（4.5）を下回っていたため、
+     Radix の文字用の段（slate11）に揃えた。secondary と同じ値になり、強弱は大きさ・太さで付ける。 */
+  --color-text-muted: #60646C;
+  /* 入力欄の例示・前回値（placeholder）専用。入力した値と見分けるため、あえて薄くする。 */
+  --color-text-placeholder: #80838D;
+  --color-accent: #E85D2C;
+  --color-accent-soft: #FBE2D3;
+  --color-accent-text: #A8391A;
+  --color-on-accent: #111113;
+  --color-data: #0D74CE;
+  --color-data-soft: #E6F4FE;
+  --color-pfc-protein: #6550B9;
+  --color-success: #2E7D4F;
+  --color-success-soft: #E1F3E7;
+  --color-success-text: #1E5C3A;
+  --color-warning: #B9791E;
+  --color-warning-soft: #FBEEDA;
+  --color-warning-text: #7A4C0F;
+  --color-danger: #B4443C;
+  --color-danger-soft: #F8E6E4;
+  --color-danger-text: #7A2C26;
+  --color-nav-bg: rgba(255, 255, 255, 0.82);
+  --shadow-card: 0 1px 2px rgba(20,20,20,0.04), 0 8px 24px rgba(20,20,20,0.05);
+  /* グラフのネオン発光演出（2026年9月19日）：主データ線に適用するdrop-shadowの
+     ぼかし幅。--color-deco-gold等とは異なり、これは意図的にテーマごとに値を
+     変える（ライトモードでダークと同じ強さの発光を使うと「インクのにじみ」の
+     ように見えるため控えめにする）。 */
+  --chart-glow-blur: 2px;
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 14px;
+  --space-lg: 18px;
+  --space-xl: 24px;
+
+  /* Typography */
+  --font-base: 'Inter', -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  /* アールデコ調UI刷新 Phase1（2026年9月19日）：数値表示専用フォント。
+     .metric-value（下記参照）にのみ適用し、本文全体のフォントは変更しない。
+     Montserratはラテン文字のみのフォントのため、和文・記号等のフォールバックは
+     --font-baseにそのまま委ねる。 */
+  --font-numeric: 'Montserrat', var(--font-base);
+  /* UIブラッシュアップPhase4（2026年9月19日）：スケール拡張。2026年9月18日の
+     Phase1では、既存の--font-size-caption(11px)〜--font-size-metric-lg(30px)の
+     刻み幅に対して、実際にハードコードされていた値（週間ストリップの
+     バッジ6px・軸ラベル7px・カレンダー日別バッジ8px・RestTimerModalの
+     2.75rem/3.5rem・Celebrationメダル48px等）が離れすぎており、既存トークンへの
+     置き換えが視覚的な差分を生むため見送っていた（同日コミットで実際に一部を
+     置き換えてから差分を確認し、元に戻す形で確定した経緯がある）。
+     --font-size-micro・--font-size-displayを両端に追加しスケールの刻みを広げる。
+     ただし各ハードコード値は微妙に異なる（6px/7px/8pxはいずれも1px刻みで違う）ため、
+     新トークンを追加しただけで全箇所を機械的に置き換えると同じ問題を再発するリスクが
+     ある。このコミットでは値が完全一致する箇所のみ置き換え（MonthlyCalendar.cssの
+     calendar-day__item-badge、8pxで完全一致）、他は今後の置き換え候補として
+     ハードコードのまま残している。 */
+  --font-size-micro: 8px;
+  --font-size-caption: 11px;
+  --font-size-body-sm: 12.5px;
+  --font-size-body: 13.5px;
+  --font-size-title: 18px;
+  --font-size-metric: 26px;
+  --font-size-metric-lg: 30px;
+  --font-size-display: 40px;
+  /* 着せ替え（2026年12月15日）：線・影・太さを変数にした。ここは今までの見た目の値。
+     着せ替え「ライブル」（下の :root[data-skin='liveru']）だけ、太い線・ずらした影の値に変わる。 */
+  --stroke-ui: 1px;
+  --stroke-small: 1.5px;
+  --stroke-box: 1px;
+  --divider: 1px solid var(--color-border);
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-card);
+  --press-sm: 0px;
+  --press-md: 0px;
+  --font-weight-body: 400;
+  --font-weight-sub: 400;
+  --font-weight-strong: 700;
+  --chart-grid: var(--color-border);
+}
+
+/* データ色（2026年11月1日、John承認）：アクセント色（ボタン等、既定ティール）とデータ色（グラフ・
+   進捗、旧ティール #4ECDC4/#1D9C93）がほぼ同じ色で見分けられなかったため、データ色を青
+   （Radix blue：ダーク blue10 #3B9EFF・soft blue3、ライト blue11 #0D74CE・soft blue3）に変更。
+   アクセントに「ブルー」を選んだ場合は accentColor.ts でデータ色を旧ティールに戻す。
+   PFCのP（従来はアクセント色）は固定の紫 --color-pfc-protein（Radix violet11）。 */
+/* ダークテーマの灰色（2026年11月1日、John承認）：背景・カード・枠線の明るさの差が
+   小さすぎた（コントラスト比1.06〜1.12）ため、Radix Colors の slateDark（@radix-ui/colors 3.0.0）
+   に置き換えた。base=slate1, surface=slate3, elevated=slate5, border=slate7, ring-track=slate6,
+   text-primary=slate12, text-secondary=slate11, text-muted=slate10, nav-bg=slate2。
+   1段ごとの差は約1.2（Apple iOS・Material のダークテーマと同水準）。調査は
+   project docs ui-color-model-research_2026-11-01.md。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg-base: #111113;
+    --color-bg-surface: #212225;
+    --color-bg-elevated: #2E3135;
+    --color-border: #43484E;
+    --color-ring-track: #363A3F;
+    --color-text-primary: #EDEEF0;
+    --color-text-secondary: #B0B4BA;
+    --color-text-muted: #B0B4BA;
+    --color-text-placeholder: #777B84;
+    --color-accent: #FF7A33;
+    --color-accent-soft: #3A2417;
+    --color-accent-text: #FFB088;
+    --color-on-accent: #111113;
+    --color-data: #3B9EFF;
+    --color-data-soft: #0D2847;
+    --color-pfc-protein: #BAA7FF;
+    --color-success: #4CAF6D;
+    --color-success-soft: #14301F;
+    --color-success-text: #8CDBA6;
+    --color-warning: #F2B84B;
+    --color-warning-soft: #3A2E12;
+    --color-warning-text: #F2B84B;
+    --color-danger: #E2685F;
+    --color-danger-soft: #3A211F;
+    --color-danger-text: #F2B0A8;
+    --color-nav-bg: rgba(24, 25, 27, 0.82);
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.35);
+    --chart-glow-blur: 4px;
+  }
+}
+
+[data-theme="dark"] {
+  --color-bg-base: #111113;
+  --color-bg-surface: #212225;
+  --color-bg-elevated: #2E3135;
+  --color-border: #43484E;
+  --color-ring-track: #363A3F;
+  --color-text-primary: #EDEEF0;
+  --color-text-secondary: #B0B4BA;
+  --color-text-muted: #B0B4BA;
+  --color-text-placeholder: #777B84;
+  --color-accent: #FF7A33;
+  --color-accent-soft: #3A2417;
+  --color-accent-text: #FFB088;
+  --color-on-accent: #111113;
+  --color-data: #3B9EFF;
+  --color-data-soft: #0D2847;
+  --color-pfc-protein: #BAA7FF;
+  --color-success: #4CAF6D;
+  --color-success-soft: #14301F;
+  --color-success-text: #8CDBA6;
+  --color-warning: #F2B84B;
+  --color-warning-soft: #3A2E12;
+  --color-warning-text: #F2B84B;
+  --color-danger: #E2685F;
+  --color-danger-soft: #3A211F;
+  --color-danger-text: #F2B0A8;
+  --color-nav-bg: rgba(24, 25, 27, 0.82);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.35);
+  --chart-glow-blur: 4px;
+}
+
+
+/* 着せ替え「ライブル」（2026年12月13日に作り、12月15日に着せ替えとして分けた）。
+   設定の「着せ替え：ライブル」を選んだときだけ、<html data-theme="light" data-skin="liveru"> になり、ここが効く。
+   デザインシステム「ライブル」の決まり：線は ink の1色で太さは3つ、影はぼかさず真下にずらす、色は平らに塗る、丸い極太の文字。 */
+:root[data-skin='liveru'] {
+  /* Light（デフォルト） */
+  /* 2026年11月1日：灰色系をRadix slate（@radix-ui/colors@3.0.0 slate.css）に置換。
+     背景とカードの差・カードと内側カードの区別・薄い文字のコントラストを確保する。 */
   --color-bg-base: #f3edff;
   --color-bg-surface: #ffffff;
   --color-bg-elevated: #f4efff;
@@ -124,122 +302,6 @@
   --font-weight-sub: 700;
   --font-weight-strong: 900;
   --chart-grid: rgb(35 25 61 / 0.14);
-}
-
-
-/* データ色（2026年11月1日、John承認）：アクセント色（ボタン等、既定ティール）とデータ色（グラフ・
-   進捗、旧ティール #4ECDC4/#1D9C93）がほぼ同じ色で見分けられなかったため、データ色を青
-   （Radix blue：ダーク blue10 #3B9EFF・soft blue3、ライト blue11 #0D74CE・soft blue3）に変更。
-   アクセントに「ブルー」を選んだ場合は accentColor.ts でデータ色を旧ティールに戻す。
-   PFCのP（従来はアクセント色）は固定の紫 --color-pfc-protein（Radix violet11）。 */
-/* ダークテーマの灰色（2026年11月1日、John承認）：背景・カード・枠線の明るさの差が
-   小さすぎた（コントラスト比1.06〜1.12）ため、Radix Colors の slateDark（@radix-ui/colors 3.0.0）
-   に置き換えた。base=slate1, surface=slate3, elevated=slate5, border=slate7, ring-track=slate6,
-   text-primary=slate12, text-secondary=slate11, text-muted=slate10, nav-bg=slate2。
-   1段ごとの差は約1.2（Apple iOS・Material のダークテーマと同水準）。調査は
-   project docs ui-color-model-research_2026-11-01.md。 */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-bg-base: #111113;
-    --color-bg-surface: #212225;
-    --color-bg-elevated: #2E3135;
-    --color-border: #43484E;
-    --color-ring-track: #363A3F;
-    --color-text-primary: #EDEEF0;
-    --color-text-secondary: #B0B4BA;
-    --color-text-muted: #B0B4BA;
-    --color-text-placeholder: #777B84;
-    --color-accent: #FF7A33;
-    --color-accent-soft: #3A2417;
-    --color-accent-text: #FFB088;
-    --color-on-accent: #111113;
-    --color-data: #3B9EFF;
-    --color-data-soft: #0D2847;
-    --color-pfc-protein: #BAA7FF;
-    --color-success: #4CAF6D;
-    --color-success-soft: #14301F;
-    --color-success-text: #8CDBA6;
-    --color-warning: #F2B84B;
-    --color-warning-soft: #3A2E12;
-    --color-warning-text: #F2B84B;
-    --color-danger: #E2685F;
-    --color-danger-soft: #3A211F;
-    --color-danger-text: #F2B0A8;
-    --color-nav-bg: rgba(24, 25, 27, 0.82);
-    --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.35);
-    --chart-glow-blur: 4px;
-    --stroke-ui: 1px;
-    --stroke-small: 1.5px;
-    --stroke-box: 1px;
-    --divider: 1px solid var(--color-border);
-    --shadow-sm: var(--shadow-card);
-    --shadow-md: var(--shadow-card);
-    --shadow-lg: var(--shadow-card);
-    --press-sm: 0px;
-    --press-md: 0px;
-    --font-weight-body: 400;
-    --font-weight-sub: 400;
-    --font-weight-strong: 700;
-    --chart-grid: var(--color-border);
-    --radius-xl: 24px;
-    --font-base: 'Inter', -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-    --font-numeric: 'Montserrat', var(--font-base);
-    --font-size-micro: 8px;
-    --font-size-caption: 11px;
-    --font-size-body-sm: 12.5px;
-    --font-size-body: 13.5px;
-  }
-}
-
-[data-theme="dark"] {
-  --color-bg-base: #111113;
-  --color-bg-surface: #212225;
-  --color-bg-elevated: #2E3135;
-  --color-border: #43484E;
-  --color-ring-track: #363A3F;
-  --color-text-primary: #EDEEF0;
-  --color-text-secondary: #B0B4BA;
-  --color-text-muted: #B0B4BA;
-  --color-text-placeholder: #777B84;
-  --color-accent: #FF7A33;
-  --color-accent-soft: #3A2417;
-  --color-accent-text: #FFB088;
-  --color-on-accent: #111113;
-  --color-data: #3B9EFF;
-  --color-data-soft: #0D2847;
-  --color-pfc-protein: #BAA7FF;
-  --color-success: #4CAF6D;
-  --color-success-soft: #14301F;
-  --color-success-text: #8CDBA6;
-  --color-warning: #F2B84B;
-  --color-warning-soft: #3A2E12;
-  --color-warning-text: #F2B84B;
-  --color-danger: #E2685F;
-  --color-danger-soft: #3A211F;
-  --color-danger-text: #F2B0A8;
-  --color-nav-bg: rgba(24, 25, 27, 0.82);
-  --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.35);
-  --chart-glow-blur: 4px;
-  --stroke-ui: 1px;
-  --stroke-small: 1.5px;
-  --stroke-box: 1px;
-  --divider: 1px solid var(--color-border);
-  --shadow-sm: var(--shadow-card);
-  --shadow-md: var(--shadow-card);
-  --shadow-lg: var(--shadow-card);
-  --press-sm: 0px;
-  --press-md: 0px;
-  --font-weight-body: 400;
-  --font-weight-sub: 400;
-  --font-weight-strong: 700;
-  --chart-grid: var(--color-border);
-  --radius-xl: 24px;
-  --font-base: 'Inter', -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-  --font-numeric: 'Montserrat', var(--font-base);
-  --font-size-micro: 8px;
-  --font-size-caption: 11px;
-  --font-size-body-sm: 12.5px;
-  --font-size-body: 13.5px;
 }
 
 .metric-value {

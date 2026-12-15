@@ -1,30 +1,94 @@
 import { useEffect, useState } from 'react'
+import { setChartSkin } from '../utils/chartHelpers'
 
-export type Theme = 'light' | 'dark'
+// 2026年12月15日：着せ替え「ライブル」を3つめの選択肢として足した。
+// 'light'・'dark' は今までの見た目のまま。'liveru' は明るいテーマの上に、ライブルの見た目と並びを重ねる。
+export type Theme = 'light' | 'dark' | 'liveru'
 
-// 2026年12月13日：見た目をライブルに変えたのに合わせ、保存先の名前を変えた。
-// 今までの名前（workout-app:theme）には、選んでいなくても 'dark' が自動で入っていたため、
-// そのまま読むと全員が暗いテーマのままになる。新しい名前に保存が無ければ、明るいテーマ（ライブル）で始める。
-const THEME_STORAGE_KEY = 'workout-app:theme-v2'
+const THEME_STORAGE_KEY = 'workout-app:theme'
 
-// 2026年12月13日：既定値を明るいテーマ（ライブル）に変えた。下は、それより前（既定値がダークだった頃）の説明。
 // 既定値はダーク固定（2026年8月28日、デフォルトテーマ変更）。旧実装は
 // OS設定（prefers-color-scheme）に追従していたが、今回の変更で既定値を
 // ダークに統一したためOS設定の参照は廃止した。localStorageに保存済みの値が
 // あればそれを優先する（手動で選んだテーマはリロード後も維持する）。
 function getInitialTheme(): Theme {
-  const stored = localStorage.getItem(THEME_STORAGE_KEY)
-  return stored === 'dark' ? 'dark' : 'light'
+  let stored: string | null = null
+  try {
+    stored = localStorage.getItem(THEME_STORAGE_KEY)
+  } catch {
+    stored = null
+  }
+  return stored === 'light' || stored === 'liveru' ? stored : 'dark'
+}
+
+const LIVERU_FONT_ID = 'liveru-font'
+const THEME_BEFORE_LIVERU_KEY = 'workout-app:theme-before-liveru'
+
+/** 着せ替えをオンにする直前のテーマ（ダークかライト）を覚えておく。オフにしたとき、そこへ戻すため。 */
+export function rememberThemeBeforeLiveru(theme: Theme) {
+  if (theme === 'liveru') return
+  try {
+    localStorage.setItem(THEME_BEFORE_LIVERU_KEY, theme)
+  } catch {
+    // 保存できない環境では、オフにしたとき既定のダークに戻る
+  }
+}
+
+/** 着せ替えをオフにしたときに戻すテーマ。覚えていなければ既定のダーク。 */
+export function readThemeBeforeLiveru(): Theme {
+  try {
+    return localStorage.getItem(THEME_BEFORE_LIVERU_KEY) === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+/** 画面全体（<html>）にテーマと着せ替えを当てる。index.html の描き始める前の処理と同じ決め方。 */
+export function applyTheme(theme: Theme) {
+  const root = document.documentElement
+  root.dataset.theme = theme === 'liveru' ? 'light' : theme
+  if (theme === 'liveru') {
+    root.dataset.skin = 'liveru'
+    // ライブルの書体は、ライブルを選んだときだけ読み込む（今までの見た目では読み込まない）
+    if (!document.getElementById(LIVERU_FONT_ID)) {
+      const link = document.createElement('link')
+      link.id = LIVERU_FONT_ID
+      link.rel = 'stylesheet'
+      link.href = 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap'
+      document.head.appendChild(link)
+    }
+  } else {
+    delete root.dataset.skin
+  }
+  setChartSkin(theme === 'liveru')
+}
+
+/** 着せ替え「ライブル」を選んでいるか。並びを変える画面（ホームのカロリー・休憩タイマー）で使う。 */
+export function isLiveruSkin(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.dataset.skin === 'liveru'
+}
+
+export function useIsLiveruSkin(): boolean {
+  const [value] = useState(isLiveruSkin)
+  return value
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [theme, setTheme] = useState<Theme>(() => {
+    const initial = getInitialTheme()
+    applyTheme(initial)
+    return initial
+  })
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    localStorage.setItem(THEME_STORAGE_KEY, theme)
-    // ブラウザの枠の色（theme-color）を、テーマの地の色に合わせる
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111113' : '#f3edff')
+    applyTheme(theme)
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // 保存できない環境（プライベートブラウズ等）では、この画面を開いている間だけ有効
+    }
+    // ブラウザの枠の色（theme-color）：ライブルだけ地の色に合わせ、ほかは今までの値に戻す
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'liveru' ? '#f3edff' : '#111827')
   }, [theme])
 
   return { theme, setTheme }

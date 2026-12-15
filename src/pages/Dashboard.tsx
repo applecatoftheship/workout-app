@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { PolarAngleAxis, RadialBar, RadialBarChart } from 'recharts'
 import './Dashboard.css'
 import { ACWRGaugeCard } from '../components/ACWRGaugeCard'
 import { TrackRing } from '../components/TrackRing'
@@ -28,6 +29,7 @@ import { calculateCurrentStreak } from '../utils/streakHelpers'
 import { calculateMonthlyPace, calculateRemaining, summarizeDay } from '../utils/homeSummaryHelpers'
 import { calculateDailyAchievement } from '../utils/weeklyAchievementHelpers'
 import { useBadgeEvaluator } from '../hooks/useBadgeEvaluator'
+import { useIsLiveruSkin } from '../hooks/useTheme'
 import { calculateMovingAverage, getTrendTone, toDateKey as toChartDateKey } from '../utils/chartHelpers'
 import type { MAPoint } from '../utils/chartHelpers'
 import type { Goals } from '../api/goals'
@@ -549,6 +551,26 @@ export function Dashboard({
   const calorieRingRate = periodizationTarget.calorieTarget > 0
     ? Math.min(100, Math.round((todayMealTotals.calories / periodizationTarget.calorieTarget) * 100))
     : 0
+  const calorieRingData = useMemo(
+    () => [{ name: 'calorie', value: calorieRingRate, fill: 'var(--color-accent)' }],
+    [calorieRingRate],
+  )
+  // アールデコ調UI刷新 Phase1（2026年9月19日）：カロリーリング弧の先端に
+  // 装飾ドットを置くための座標計算。リング本体（下記RadialBarChart）の
+  // width/height=180・innerRadius=70/outerRadius=86・startAngle=90・
+  // endAngle=-270と完全に一致させる必要があるため、ここで値を揃えて算出する
+  // （リング本体の色・機能自体は変更していない、装飾のみの追加）。
+  const calorieRingOrnamentPosition = useMemo(() => {
+    const centerX = 90
+    const centerY = 90
+    const radius = (70 + 86) / 2
+    const angleDeg = 90 - 360 * (calorieRingRate / 100)
+    const angleRad = (angleDeg * Math.PI) / 180
+    return {
+      left: centerX + radius * Math.cos(angleRad),
+      top: centerY - radius * Math.sin(angleRad),
+    }
+  }, [calorieRingRate])
 
   // 移動平均（スプリント2、2026年8月17日）：DBにはキャッシュせず、ACWR機能と同じ方針で
   // 呼び出しのたびにdailyConditionsから動的計算する。統計カードのメイン表示を
@@ -667,6 +689,8 @@ export function Dashboard({
   const calorieRemaining = calculateRemaining(todayMealTotals.calories, periodizationTarget.calorieTarget)
   const monthlyPace = calculateMonthlyPace(currentMonthTrainingCount, goals.monthlyTrainingGoal, today)
   const selectedDateShortLabel = useMemo(() => formatSelectedDateShort(selectedDateKey), [selectedDateKey])
+  // 着せ替え「ライブル」（2026年12月15日）：ライブルのときだけ、Inspicado の実例（Cal AI）に合わせた並びにする
+  const isLiveru = useIsLiveruSkin()
   const calorieCardTitle = isViewingToday ? '今日のカロリー' : `${selectedDateShortLabel}のカロリー`
 
   return (
@@ -710,19 +734,28 @@ export function Dashboard({
             </button>
           </div>
         ) : null}
+        {!isLiveru && currentStreak > 0 ? (
+          <p className="dashboard-streak-badge">
+            <span className="reveal-fade">{currentStreak}日連続</span>
+          </p>
+        ) : null}
       </div>
 
       <section className="week-strip">
         <div className="week-strip__header">
-          {/* Inspicado の実例（Cal AI のホーム）に合わせ、連続記録を週の帯の見出しの横に丸い札で出す（2026年12月15日） */}
-          <div className="week-strip__title-group">
+          {/* 着せ替え「ライブル」のときだけ、Inspicado の実例（Cal AI のホーム）に合わせ、連続記録を週の帯の見出しの横に丸い札で出す（2026年12月15日） */}
+          {isLiveru ? (
+            <div className="week-strip__title-group">
+              <h2 className="home-section__title">今週の記録</h2>
+              {currentStreak > 0 ? (
+                <span className="dashboard-streak-badge" aria-label={`${currentStreak}日連続で記録しています`}>
+                  <span className="reveal-fade">{currentStreak}日連続</span>
+                </span>
+              ) : null}
+            </div>
+          ) : (
             <h2 className="home-section__title">今週の記録</h2>
-            {currentStreak > 0 ? (
-              <span className="dashboard-streak-badge" aria-label={`${currentStreak}日連続で記録しています`}>
-                <span className="reveal-fade">{currentStreak}日連続</span>
-              </span>
-            ) : null}
-          </div>
+          )}
           <div className="week-strip__nav">
             {weekOffset !== 0 ? (
               <button
@@ -863,66 +896,149 @@ export function Dashboard({
           <h2 className="home-section__title">{calorieCardTitle}</h2>
           {mdBadgeLabel ? <span className="md-badge">{mdBadgeLabel}</span> : null}
         </div>
-        <div className="panel-card calorie-card">
-        {/* Inspicado の実例（Cal AI のホーム）に合わせる（2026年12月15日）：
-            左に食べた量と目標、右に達成率の輪。 */}
-        <div className="calorie-card__main">
-          <div className="calorie-card__numbers">
-            <span className="calorie-card__value metric-value reveal-fade">{todayMealTotals.calories.toLocaleString()}</span>
-            <span className="calorie-card__goal reveal-fade">/ {periodizationTarget.calorieTarget.toLocaleString()} kcal</span>
-        {/* 中身の見直し（2026年12月10日）：食べた量だけでなく、目標まであとどれだけかを出す */}
-        {calorieRemaining.kind !== 'none' && goalsStatus === 'loaded' && mealLogsStatus === 'loaded' && selectedDateKey <= todayString ? (
-          <p className="calorie-card__remaining">
-            {todayMealLogs.length === 0 ? (
-              <>{isViewingToday ? '今日' : 'この日'}の食事の記録はまだありません</>
-            ) : calorieRemaining.kind === 'remaining' ? (
-              <>
-                目標まであと <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal
-              </>
-            ) : calorieRemaining.kind === 'reached' ? (
-              <>目標ちょうどです</>
-            ) : (
-              <>
-                目標を <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal 超えています
-              </>
-            )}
-          </p>
-        ) : null}
-          </div>
-          <TrackRing value={calorieRingRate} size={104} strokeWidth={12} className="calorie-card__ring">
-            <span className="calorie-card__ring-rate metric-value">{goalsStatus === 'loaded' ? `${calorieRingRate}%` : '—'}</span>
-          </TrackRing>
-        </div>
-        {periodizationTarget.isAdjusted && goals.dailyCalorieGoal > 0 ? (
-          <p className="calorie-card__adjustment-note">
-            試合前調整 {periodizationTarget.calorieTarget >= goals.dailyCalorieGoal ? '+' : ''}
-            {Math.round((periodizationTarget.calorieTarget / goals.dailyCalorieGoal - 1) * 100)}%
-          </p>
-        ) : null}
-        </div>
-        {/* Inspicado の実例（Cal AI）に合わせ、3つの栄養を小さなカードに分ける（2026年12月15日） */}
-        <div className="pfc-tiles">
-          {[
-            { key: 'protein', label: 'たんぱく質', value: todayMealTotals.protein, target: periodizationTarget.proteinTarget, colorVar: '--color-pfc-protein' },
-            { key: 'fat', label: '脂質', value: todayMealTotals.fat, target: periodizationTarget.fatTarget, colorVar: '--color-warning' },
-            { key: 'carb', label: '炭水化物', value: todayMealTotals.carbohydrates, target: periodizationTarget.carbsTarget, colorVar: '--color-data' },
-          ].map((item) => (
-            <div key={item.key} className="pfc-tile">
-              <span className="pfc-tile__value metric-value">
-                {item.value}
-                <span className="pfc-tile__target">/{item.target}g</span>
-              </span>
-              <span className="pfc-tile__label">{item.label}</span>
-              <TrackRing
-                value={item.target > 0 ? (item.value / item.target) * 100 : 0}
-                size={40}
-                strokeWidth={5}
-                colorVar={item.colorVar}
-                className="pfc-tile__ring"
-              />
+        {isLiveru ? (
+          <>
+            <div className="panel-card calorie-card calorie-card--split">
+            {/* Inspicado の実例（Cal AI のホーム）に合わせる（2026年12月15日）：
+                左に食べた量と目標、右に達成率の輪。 */}
+            <div className="calorie-card__main">
+              <div className="calorie-card__numbers">
+                <span className="calorie-card__value metric-value reveal-fade">{todayMealTotals.calories.toLocaleString()}</span>
+                <span className="calorie-card__goal reveal-fade">/ {periodizationTarget.calorieTarget.toLocaleString()} kcal</span>
+            {/* 中身の見直し（2026年12月10日）：食べた量だけでなく、目標まであとどれだけかを出す */}
+            {calorieRemaining.kind !== 'none' && goalsStatus === 'loaded' && mealLogsStatus === 'loaded' && selectedDateKey <= todayString ? (
+              <p className="calorie-card__remaining">
+                {todayMealLogs.length === 0 ? (
+                  <>{isViewingToday ? '今日' : 'この日'}の食事の記録はまだありません</>
+                ) : calorieRemaining.kind === 'remaining' ? (
+                  <>
+                    目標まであと <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal
+                  </>
+                ) : calorieRemaining.kind === 'reached' ? (
+                  <>目標ちょうどです</>
+                ) : (
+                  <>
+                    目標を <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal 超えています
+                  </>
+                )}
+              </p>
+            ) : null}
+              </div>
+              <TrackRing value={calorieRingRate} size={104} strokeWidth={12} className="calorie-card__ring">
+                <span className="calorie-card__ring-rate metric-value">{goalsStatus === 'loaded' ? `${calorieRingRate}%` : '—'}</span>
+              </TrackRing>
             </div>
-          ))}
-        </div>
+            {periodizationTarget.isAdjusted && goals.dailyCalorieGoal > 0 ? (
+              <p className="calorie-card__adjustment-note">
+                試合前調整 {periodizationTarget.calorieTarget >= goals.dailyCalorieGoal ? '+' : ''}
+                {Math.round((periodizationTarget.calorieTarget / goals.dailyCalorieGoal - 1) * 100)}%
+              </p>
+            ) : null}
+            </div>
+            {/* Inspicado の実例（Cal AI）に合わせ、3つの栄養を小さなカードに分ける（2026年12月15日） */}
+            <div className="pfc-tiles">
+              {[
+                { key: 'protein', label: 'たんぱく質', value: todayMealTotals.protein, target: periodizationTarget.proteinTarget, colorVar: '--color-pfc-protein' },
+                { key: 'fat', label: '脂質', value: todayMealTotals.fat, target: periodizationTarget.fatTarget, colorVar: '--color-warning' },
+                { key: 'carb', label: '炭水化物', value: todayMealTotals.carbohydrates, target: periodizationTarget.carbsTarget, colorVar: '--color-data' },
+              ].map((item) => (
+                <div key={item.key} className="pfc-tile">
+                  <span className="pfc-tile__value metric-value">
+                    {item.value}
+                    <span className="pfc-tile__target">/{item.target}g</span>
+                  </span>
+                  <span className="pfc-tile__label">{item.label}</span>
+                  <TrackRing
+                    value={item.target > 0 ? (item.value / item.target) * 100 : 0}
+                    size={40}
+                    strokeWidth={5}
+                    colorVar={item.colorVar}
+                    className="pfc-tile__ring"
+                  />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="panel-card calorie-card">
+            <div className="calorie-ring">
+              <RadialBarChart
+                width={180}
+                height={180}
+                cx="50%"
+                cy="50%"
+                innerRadius={70}
+                outerRadius={86}
+                barSize={12}
+                data={calorieRingData}
+                startAngle={90}
+                endAngle={-270}
+              >
+                <PolarAngleAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
+                <RadialBar background={{ fill: 'var(--color-ring-track)' }} dataKey="value" cornerRadius={20} />
+              </RadialBarChart>
+              {calorieRingRate > 0 ? (
+                <span
+                  className="calorie-ring__ornament"
+                  aria-hidden="true"
+                  style={{ left: `${calorieRingOrnamentPosition.left}px`, top: `${calorieRingOrnamentPosition.top}px` }}
+                />
+              ) : null}
+              <div className="calorie-ring__center">
+                <span className="calorie-ring__value metric-value reveal-fade">{todayMealTotals.calories}</span>
+                <span className="calorie-ring__goal reveal-fade">/ {periodizationTarget.calorieTarget} kcal</span>
+              </div>
+            </div>
+            {/* 中身の見直し（2026年12月10日）：食べた量だけでなく、目標まであとどれだけかを出す */}
+            {calorieRemaining.kind !== 'none' && goalsStatus === 'loaded' && mealLogsStatus === 'loaded' && selectedDateKey <= todayString ? (
+              <p className="calorie-card__remaining">
+                {todayMealLogs.length === 0 ? (
+                  <>{isViewingToday ? '今日' : 'この日'}の食事の記録はまだありません</>
+                ) : calorieRemaining.kind === 'remaining' ? (
+                  <>
+                    目標まであと <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal
+                  </>
+                ) : calorieRemaining.kind === 'reached' ? (
+                  <>目標ちょうどです</>
+                ) : (
+                  <>
+                    目標を <strong className="metric-value">{calorieRemaining.amount.toLocaleString()}</strong> kcal 超えています
+                  </>
+                )}
+              </p>
+            ) : null}
+            {periodizationTarget.isAdjusted && goals.dailyCalorieGoal > 0 ? (
+              <p className="calorie-card__adjustment-note">
+                試合前調整 {periodizationTarget.calorieTarget >= goals.dailyCalorieGoal ? '+' : ''}
+                {Math.round((periodizationTarget.calorieTarget / goals.dailyCalorieGoal - 1) * 100)}%
+              </p>
+            ) : null}
+            {/* 2026年12月10日：「P 120/140g」の略号をやめ、名前・量・進み具合の棒にする */}
+            <div className="pfc-bars">
+              {[
+                { key: 'protein', label: 'たんぱく質', value: todayMealTotals.protein, target: periodizationTarget.proteinTarget },
+                { key: 'fat', label: '脂質', value: todayMealTotals.fat, target: periodizationTarget.fatTarget },
+                { key: 'carb', label: '炭水化物', value: todayMealTotals.carbohydrates, target: periodizationTarget.carbsTarget },
+              ].map((item) => (
+                <div key={item.key} className="pfc-bars__item">
+                  <span className="pfc-bars__label">{item.label}</span>
+                  <span className="pfc-bars__track" aria-hidden="true">
+                    <span
+                      className={`pfc-bars__fill pfc-bars__fill--${item.key}`}
+                      style={{ width: `${item.target > 0 ? Math.min(100, (item.value / item.target) * 100) : 0}%` }}
+                    />
+                  </span>
+                  <span className="pfc-bars__value metric-value">
+                    {item.value}
+                    <span className="pfc-bars__target"> / {item.target}g</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            </div>
+          </>
+        )}
       </section>
 
       <CharacterStatusCard

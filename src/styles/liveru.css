@@ -4,7 +4,7 @@
    3つの約束：線は ink の1色で太さは 3px・2.5px だけ／影はぼかさず真下にずらす／色は平らに塗る。
    値は tokens.css の変数（--stroke-ui・--shadow-md など）から取る。 */
 
-:root[data-theme='light'] {
+:root[data-skin='liveru'] {
   /* ---- 地：薄い紫に点の模様（ink の 9%、22px 間隔）---- */
   body {
     background-color: var(--color-bg-base);
