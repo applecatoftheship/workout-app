@@ -85,10 +85,21 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin: 8px 0 0;
+  padding: 4px 10px;
+  border: var(--stroke-small, 1px) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
   font-size: var(--font-size-body-sm);
-  font-weight: 700;
-  color: var(--color-accent-text);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.week-strip__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .panel-card__title {
@@ -100,10 +111,87 @@
 
 /* カロリーリング */
 
-.calorie-card {
+/* Inspicado の実例（Cal AI のホーム）に合わせる（2026年12月15日）：左に数字、右に輪 */
+.calorie-card__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.calorie-card__numbers {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.calorie-card__value {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.calorie-card__goal {
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.calorie-card__ring-rate {
+  font-size: var(--font-size-body);
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+/* 3つの栄養：小さなカードを横に3つ並べる */
+.pfc-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pfc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 10px;
+  border: var(--stroke-box, 1px) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-sm, none);
+  min-width: 0;
+}
+
+.pfc-tile__value {
+  font-size: var(--font-size-title);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pfc-tile__target {
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.pfc-tile__label {
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.pfc-tile__ring {
+  align-self: center;
+  margin-top: 4px;
 }
 
 /* スプリント3：試合日（MD）基準の栄養調整（2026年8月18日） */
@@ -137,61 +225,6 @@
   margin: 6px 0 0;
   font-size: var(--font-size-caption);
   color: var(--color-text-secondary);
-}
-
-.calorie-ring {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 180px;
-  height: 180px;
-}
-
-/* アールデコ調UI刷新 Phase1（2026年9月19日）：カロリーリング弧の先端の装飾
-   ドット。位置はDashboard.tsx側で弧の実際の進捗角度から算出し、インライン
-   style（left/top）で都度指定する。リング本体の色（--color-accent）・機能は
-   変更していない、装飾のみの追加。 */
-.calorie-ring__ornament {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-deco-bronze);
-  box-shadow: 0 0 4px color-mix(in srgb, var(--color-deco-bronze) 70%, transparent);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.calorie-ring__center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  pointer-events: none;
-}
-
-.calorie-ring__value {
-  font-size: var(--font-size-metric-lg);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  line-height: 1;
-}
-
-.calorie-ring__goal {
-  font-size: var(--font-size-body-sm);
-  color: var(--color-text-secondary);
-}
-
-.calorie-ring__pfc {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-lg);
-  margin-top: 10px;
 }
 
 .pfc-dot {
@@ -794,61 +827,6 @@
   box-shadow: inset 0 0 0 1.5px var(--color-text-muted);
 }
 
-/* カロリーの下の3つ：名前・進み具合の棒・量 */
-.pfc-bars {
-  display: grid;
-  gap: 10px;
-  margin-top: 4px;
-  width: 100%;
-}
-
-.pfc-bars__item {
-  display: grid;
-  grid-template-columns: 5.5em minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--font-size-body-sm);
-}
-
-.pfc-bars__label {
-  color: var(--color-text-secondary);
-}
-
-.pfc-bars__track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-ring-track);
-  overflow: hidden;
-}
-
-.pfc-bars__fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-}
-
-.pfc-bars__fill--protein {
-  background: var(--color-pfc-protein);
-}
-
-.pfc-bars__fill--fat {
-  background: var(--color-warning);
-}
-
-.pfc-bars__fill--carb {
-  background: var(--color-data);
-}
-
-.pfc-bars__value {
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.pfc-bars__target {
-  font-weight: 400;
-  color: var(--color-text-muted);
-}
-
 /* 体調：外側のカードをやめ、3つの数値をそれぞれ小さなカードにする */
 .stats-card.home-section .stats-grid {
   gap: 10px;
@@ -957,8 +935,8 @@
 }
 
 .calorie-card__remaining {
-  margin: 0 0 12px;
-  text-align: center;
+  margin: 6px 0 0;
+  text-align: left;
   font-size: var(--font-size-body-sm);
   color: var(--color-text-secondary);
 }

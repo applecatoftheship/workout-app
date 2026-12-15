@@ -27,11 +27,13 @@
   .panel-card,
   .modal,
   .stat-card,
+  .pfc-tile,
   .week-strip__day-summary {
     border: var(--stroke-ui) solid var(--color-ink);
   }
 
   .stat-card,
+  .pfc-tile,
   .week-strip__day-summary {
     background: var(--color-bg-surface);
     box-shadow: var(--shadow-sm);
@@ -343,24 +345,27 @@
     background: var(--color-bg-surface);
     border: var(--stroke-ui) solid var(--color-ink);
     box-shadow: var(--shadow-md);
-    padding: 8px 10px;
   }
 
-  .inline-rest-timer__main {
-    gap: 6px;
+  /* 上端の残り時間の線と本体の間に、紺の線を引く */
+  .inline-rest-timer__track {
+    border-bottom: var(--stroke-small) solid var(--color-ink);
+    height: 8px;
   }
 
   .inline-rest-timer__time {
-    font-size: 20px;
-  }
-
-  .inline-rest-timer__actions {
-    gap: 4px;
+    color: var(--color-ink);
   }
 
   .inline-rest-timer__button {
-    padding: 0 6px;
-    box-shadow: none;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dashboard-streak-badge {
+    border: var(--stroke-small) solid var(--color-ink);
+    background: var(--color-bg-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sm);
   }
 
   .inline-rest-timer--finished {

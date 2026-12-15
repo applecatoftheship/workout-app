@@ -43,7 +43,7 @@ import type {
 } from '../../types'
 import './TrainingExercise.css'
 import './CalendarForms.css'
-import { InlineRestTimer } from '../timer/InlineRestTimer'
+import { InlineRestTimer, RestTimerHint } from '../timer/InlineRestTimer'
 import { primeRestAudio } from '../timer/restSignals'
 import { tapHaptic } from '../../utils/haptics'
 import { useScreenWakeLock } from '../../hooks/useScreenWakeLock'
@@ -630,6 +630,7 @@ export function TrainingExerciseEditModal({
           ) : null}
 
           {errors.sets ? <p key={saveAttempt} className="calendar-detail__error shake-on-show">{errors.sets}</p> : null}
+          <RestTimerHint />
           <TrainingSetTable
             rows={rows}
             previousSets={isNewExercise ? (previousRecord?.sets.map((set) => ({ weight: set.weight, reps: set.reps })) ?? null) : null}

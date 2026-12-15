@@ -15,67 +15,85 @@
 .inline-rest-timer--finished {
   border-color: var(--color-success);
 }
-
-.inline-rest-timer__main {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* 2026年12月15日：Hevy の休憩タイマーの並び（上端の線・中央の大きな数字・同じ幅のボタン） */
+.inline-rest-timer {
+  padding: 0 12px 12px;
+  overflow: hidden;
 }
-
+.inline-rest-timer__track {
+  height: 6px;
+  margin: 0 -12px;
+  border-radius: 0;
+  background: var(--color-ring-track);
+  overflow: hidden;
+}
+.inline-rest-timer__fill {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.25s linear;
+}
+.inline-rest-timer--finished .inline-rest-timer__fill {
+  background: var(--color-success);
+}
+.inline-rest-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 8px;
+}
+.inline-rest-timer__track {
+  flex: 0 0 calc(100% + 24px);
+}
+.inline-rest-timer__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  flex: 0 0 auto;
+}
 .inline-rest-timer__label {
   font-size: var(--font-size-caption);
-  color: var(--color-text-muted);
+  font-weight: 700;
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
-
 .inline-rest-timer__time {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
-
 .inline-rest-timer__actions {
-  display: flex;
+  flex: 1 1 170px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  margin-left: auto;
 }
-
+.inline-rest-timer__actions--single {
+  grid-template-columns: minmax(0, 1fr);
+}
 .inline-rest-timer__button {
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 6px;
   border: var(--stroke-box) solid var(--color-border);
   border-radius: var(--radius-sm, 10px);
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-caption);
-  font-weight: 600;
+  font-size: var(--font-size-body-sm);
+  font-weight: 700;
   white-space: nowrap;
 }
-
 .inline-rest-timer__button:disabled {
   opacity: 0.4;
 }
-
-.inline-rest-timer__track {
-  height: 4px;
-  margin-top: 8px;
-  border-radius: 999px;
-  background: var(--color-ring-track);
-  overflow: hidden;
+.inline-rest-timer-hint {
+  margin: 0 0 8px;
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--color-text-secondary);
 }
-
-.inline-rest-timer__fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--color-accent);
-  transition: width 0.25s linear;
-}
-
-.inline-rest-timer--finished .inline-rest-timer__fill {
-  background: var(--color-success);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .inline-rest-timer__fill {
     transition: none;
