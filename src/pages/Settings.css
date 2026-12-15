@@ -277,3 +277,38 @@
 .settings-form__submit {
   align-self: flex-start;
 }
+
+/* 着せ替えの選択（2026年12月15日）：なし／ポップ／クリーンの3つから1つ。灰色の溝に、選んだ物だけ白い札 */
+.settings-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.settings-skin-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-base);
+}
+
+.settings-skin-picker__option {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-base);
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-skin-picker__option--selected {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-card);
+  font-weight: 700;
+}
+

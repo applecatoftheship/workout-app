@@ -29,7 +29,7 @@ import { calculateCurrentStreak } from '../utils/streakHelpers'
 import { calculateMonthlyPace, calculateRemaining, summarizeDay } from '../utils/homeSummaryHelpers'
 import { calculateDailyAchievement } from '../utils/weeklyAchievementHelpers'
 import { useBadgeEvaluator } from '../hooks/useBadgeEvaluator'
-import { useIsLiveruSkin } from '../hooks/useTheme'
+import { useIsSkinLayout } from '../hooks/useTheme'
 import { calculateMovingAverage, getTrendTone, toDateKey as toChartDateKey } from '../utils/chartHelpers'
 import type { MAPoint } from '../utils/chartHelpers'
 import type { Goals } from '../api/goals'
@@ -689,8 +689,8 @@ export function Dashboard({
   const calorieRemaining = calculateRemaining(todayMealTotals.calories, periodizationTarget.calorieTarget)
   const monthlyPace = calculateMonthlyPace(currentMonthTrainingCount, goals.monthlyTrainingGoal, today)
   const selectedDateShortLabel = useMemo(() => formatSelectedDateShort(selectedDateKey), [selectedDateKey])
-  // 着せ替え「ライブル」（2026年12月15日）：ライブルのときだけ、Inspicado の実例（Cal AI）に合わせた並びにする
-  const isLiveru = useIsLiveruSkin()
+  // 着せ替え（ポップ・クリーン、2026年12月15日）のときだけ、Inspicado の実例（Cal AI）に合わせた並びにする
+  const isSkinLayout = useIsSkinLayout()
   const calorieCardTitle = isViewingToday ? '今日のカロリー' : `${selectedDateShortLabel}のカロリー`
 
   return (
@@ -734,7 +734,7 @@ export function Dashboard({
             </button>
           </div>
         ) : null}
-        {!isLiveru && currentStreak > 0 ? (
+        {!isSkinLayout && currentStreak > 0 ? (
           <p className="dashboard-streak-badge">
             <span className="reveal-fade">{currentStreak}日連続</span>
           </p>
@@ -744,7 +744,7 @@ export function Dashboard({
       <section className="week-strip">
         <div className="week-strip__header">
           {/* 着せ替え「ライブル」のときだけ、Inspicado の実例（Cal AI のホーム）に合わせ、連続記録を週の帯の見出しの横に丸い札で出す（2026年12月15日） */}
-          {isLiveru ? (
+          {isSkinLayout ? (
             <div className="week-strip__title-group">
               <h2 className="home-section__title">今週の記録</h2>
               {currentStreak > 0 ? (
@@ -896,7 +896,7 @@ export function Dashboard({
           <h2 className="home-section__title">{calorieCardTitle}</h2>
           {mdBadgeLabel ? <span className="md-badge">{mdBadgeLabel}</span> : null}
         </div>
-        {isLiveru ? (
+        {isSkinLayout ? (
           <>
             <div className="panel-card calorie-card calorie-card--split">
             {/* Inspicado の実例（Cal AI のホーム）に合わせる（2026年12月15日）：

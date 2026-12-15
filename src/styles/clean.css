@@ -1,0 +1,285 @@
+/* 着せ替え「クリーン」（2026年12月15日）。
+   Inspicado の実例（Cal AI のホーム・進み具合の画面）を参考にした見た目：
+   ・カードは白、線なし、薄くぼかした影、大きな角丸（24px）
+   ・文字は黒と灰色の2色。数字は太く大きく
+   ・主なボタンと＋は黒。下のメニューは浮いた白い帯
+   ・切り替え（期間など）は灰色の溝に白い札
+   値は tokens.css の :root[data-skin='clean'] から取る。ほかの見た目には何も当てない。 */
+
+:root[data-skin='clean'] {
+  body {
+    background-color: var(--color-bg-base);
+  }
+
+  /* ---- カード：線なし・ぼかした影・角丸 24px ---- */
+  .panel-card,
+  .stat-card,
+  .pfc-tile,
+  .week-strip__day-summary,
+  .calendar-card {
+    border-color: transparent;
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .panel-card {
+    border-radius: var(--radius-lg);
+  }
+
+  .stat-card,
+  .pfc-tile,
+  .week-strip__day-summary {
+    border-radius: 20px;
+  }
+
+  .stats-card.home-section .stat-card {
+    background: var(--color-bg-surface);
+  }
+
+  /* ---- 文字：見出しは太く、少し詰める ---- */
+  .dashboard-header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .home-section__title,
+  .panel-card__title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .metric-value {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .calorie-card__value {
+    font-size: 48px;
+    letter-spacing: -0.03em;
+  }
+
+  .calorie-card__goal,
+  .pfc-tile__target {
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  .pfc-tile__label,
+  .calorie-card__remaining {
+    font-weight: 500;
+  }
+
+  /* ---- 週の帯：選んだ日は白いカード（Cal AI の選んだ日と同じ形） ---- */
+  .week-strip__cell--selected {
+    background: var(--color-bg-surface);
+    border-color: transparent;
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ---- 連続記録の札：白い丸い札に影 ---- */
+  .dashboard-streak-badge {
+    border-color: transparent;
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-card);
+    font-weight: 700;
+  }
+
+  /* ---- ボタン：主な操作は黒、ほかは白に影 ---- */
+  .btn-primary,
+  .calendar-detail__button {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #ffffff;
+  }
+
+  .calendar-detail__secondary-button {
+    background: #efeff2;
+    color: var(--color-text-primary);
+  }
+
+  .btn-icon,
+  .btn-secondary {
+    border-color: transparent;
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .btn-icon {
+    border-radius: 50%;
+  }
+
+  /* ---- 切り替え：灰色の溝に白い札 ---- */
+  .progress-graph__period {
+    background: #ececf0;
+  }
+
+  .progress-graph__tab {
+    border-color: transparent;
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .progress-graph__tab--active {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #ffffff;
+  }
+
+  /* ---- グラフの目盛り線：点線（Cal AI の進み具合のグラフと同じ） ---- */
+  .progress-graph__gridline {
+    stroke-dasharray: 4 4;
+  }
+
+  /* ---- 下のメニュー：浮いた白い帯と、黒い丸の＋ ---- */
+  .bottom-nav {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 6px;
+    border-top: 0;
+    border-radius: 32px;
+    box-shadow: 0 8px 28px rgba(17, 17, 20, 0.12);
+  }
+
+  .bottom-nav__item--active {
+    color: var(--color-text-primary);
+    font-weight: 700;
+  }
+
+  .bottom-nav__record-button {
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(17, 17, 20, 0.25);
+  }
+
+  /* ---- 休憩タイマー：白いカードに影 ---- */
+  .inline-rest-timer {
+    border-color: transparent;
+    background: var(--color-bg-surface);
+    box-shadow: 0 8px 28px rgba(17, 17, 20, 0.14);
+  }
+
+  .inline-rest-timer__button {
+    border-color: transparent;
+    background: var(--color-bg-base);
+    color: var(--color-text-primary);
+  }
+
+  /* ---- 記録画面のセットの行：線を薄く ---- */
+  .training-set-table__row {
+    border-color: transparent;
+    background: var(--color-bg-base);
+  }
+
+  .modal {
+    border: 0;
+    border-radius: var(--radius-xl);
+  }
+
+  /* ---- 押せる物は最低 44×44px、文字は 12px 以上（ポップと同じ決まり） ---- */
+  button,
+  select,
+  summary,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']) {
+    min-height: 44px;
+  }
+
+  button {
+    min-width: 44px;
+  }
+
+  /* 7つ並ぶ日のボタンは、幅の狭い端末で列からはみ出さないよう、最小の幅を付けない */
+  .calendar-day,
+  .week-strip__cell {
+    min-width: 0;
+  }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* カレンダーの日：7列で 44px の幅を取れるよう、カードの左右の余白を詰める */
+  .calendar-card {
+    padding: 14px 10px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* スイッチは見た目の大きさを保ち、押せる範囲だけ上下に広げる */
+  .toggle-switch {
+    min-height: 0;
+    position: relative;
+  }
+
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    inset: -9px 0;
+  }
+
+  .settings-accent-swatch {
+    width: 44px;
+    height: 44px;
+  }
+
+  .settings-row:has(.settings-accent-swatches) {
+    flex-wrap: wrap;
+  }
+
+  .settings-accent-swatches {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .training-set-table__header,
+  .training-set-table__row {
+    grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+
+  .training-set-table__check {
+    width: 44px;
+    height: 44px;
+  }
+
+  .progress-graph__axis-label {
+    font-size: 12px;
+  }
+
+  /* ---- 折れ：最後の行に1〜2文字だけ残らないようにする（ポップと同じ指定） ---- */
+  p,
+  li,
+  dd,
+  summary,
+  .settings-row__label {
+    text-wrap: pretty;
+  }
+
+  .acwr-card__meaning,
+  .acwr-card__message,
+  .recommendation-card__reason,
+  .recommendation-card__note,
+  .recommendation-card__parts-caption,
+  .settings-row__description,
+  .calendar-detail__description {
+    text-wrap: balance;
+  }
+
+  /* ---- 選んでいるタブは黒（グラフの種類と同じ） ---- */
+  .calendar-detail__tab--active {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #ffffff;
+  }
+}

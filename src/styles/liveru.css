@@ -643,4 +643,22 @@
   .inline-rest-timer {
     box-shadow: var(--shadow-md), 0 0 0 8px var(--color-bg-surface);
   }
+
+  /* 着せ替えの選択の行（縦に並べる行）では、上の「横幅 190px」の指定を外す（縦並びでは高さになるため） */
+  .settings-row--stack > :first-child {
+    flex: 0 0 auto;
+  }
+
+  /* 着せ替えの3択：選んでいる物は、ほかの切り替えと同じ黄色 */
+  .settings-skin-picker {
+    background: var(--color-lilac);
+  }
+
+  .settings-skin-picker__option--selected {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+    border: var(--stroke-small) solid var(--color-ink);
+    box-shadow: none;
+    font-weight: var(--font-weight-strong);
+  }
 }

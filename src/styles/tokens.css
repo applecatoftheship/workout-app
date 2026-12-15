@@ -304,6 +304,45 @@
   --chart-grid: rgb(35 25 61 / 0.14);
 }
 
+/* 着せ替え「クリーン」（2026年12月15日）。Inspicado の実例（Cal AI のホーム・進み具合の画面）を参考にした。
+   白い地に近い薄い灰色、白いカード（線なし・薄くぼかした影・大きな角丸）、黒い文字、灰色の補足、
+   太い数字。<html data-theme="light" data-skin="clean"> のときだけ効く。 */
+:root[data-skin='clean'] {
+  --color-bg-base: #f5f5f7;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #f5f5f7;
+  --color-border: #e5e5ea;
+  --color-ring-track: #eeeef2;
+  --color-text-primary: #111114;
+  --color-text-secondary: #6e6e73;
+  --color-text-muted: #6e6e73;
+  --color-text-placeholder: #a1a1a6;
+  --color-nav-bg: rgba(255, 255, 255, 0.92);
+  --color-ink: #111114;
+  --shadow-card: 0 1px 2px rgba(17, 17, 20, 0.04), 0 6px 20px rgba(17, 17, 20, 0.06);
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-card);
+  --stroke-ui: 1px;
+  --stroke-small: 1px;
+  --stroke-box: 1px;
+  --divider: 1px solid #efeff2;
+  --chart-grid: #e5e5ea;
+  --chart-glow-blur: 0px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --font-base: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  --font-numeric: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --font-size-micro: 12px;
+  --font-size-caption: 12px;
+  --font-size-body-sm: 13px;
+  --font-size-body: 15px;
+  --font-weight-body: 400;
+  --font-weight-sub: 500;
+  --font-weight-strong: 700;
+}
+
 .metric-value {
   font-variant-numeric: tabular-nums;
   /* アールデコ調UI刷新 Phase1（2026年9月19日）：既存の.metric-value

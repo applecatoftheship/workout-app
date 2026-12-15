@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
 import { setChartSkin } from '../utils/chartHelpers'
 
-// 2026年12月15日：着せ替え「ライブル」を3つめの選択肢として足した。
-// 'light'・'dark' は今までの見た目のまま。'liveru' は明るいテーマの上に、ライブルの見た目と並びを重ねる。
-export type Theme = 'light' | 'dark' | 'liveru'
+// 2026年12月15日：着せ替えを足した。'light'・'dark' は今までの見た目のまま。
+// 'liveru'（画面の名前は「ポップ」）と 'clean'（画面の名前は「クリーン」）は、明るいテーマの上に
+// それぞれの見た目と、Inspicado の実例に合わせた並びを重ねる。
+export type Theme = 'light' | 'dark' | 'liveru' | 'clean'
+export type Skin = 'liveru' | 'clean'
+
+function skinOf(theme: Theme): Skin | null {
+  return theme === 'liveru' || theme === 'clean' ? theme : null
+}
 
 const THEME_STORAGE_KEY = 'workout-app:theme'
 
@@ -18,7 +24,7 @@ function getInitialTheme(): Theme {
   } catch {
     stored = null
   }
-  return stored === 'light' || stored === 'liveru' ? stored : 'dark'
+  return stored === 'light' || stored === 'liveru' || stored === 'clean' ? stored : 'dark'
 }
 
 const LIVERU_FONT_ID = 'liveru-font'
@@ -26,7 +32,7 @@ const THEME_BEFORE_LIVERU_KEY = 'workout-app:theme-before-liveru'
 
 /** 着せ替えをオンにする直前のテーマ（ダークかライト）を覚えておく。オフにしたとき、そこへ戻すため。 */
 export function rememberThemeBeforeLiveru(theme: Theme) {
-  if (theme === 'liveru') return
+  if (skinOf(theme)) return
   try {
     localStorage.setItem(THEME_BEFORE_LIVERU_KEY, theme)
   } catch {
@@ -46,9 +52,14 @@ export function readThemeBeforeLiveru(): Theme {
 /** 画面全体（<html>）にテーマと着せ替えを当てる。index.html の描き始める前の処理と同じ決め方。 */
 export function applyTheme(theme: Theme) {
   const root = document.documentElement
-  root.dataset.theme = theme === 'liveru' ? 'light' : theme
-  if (theme === 'liveru') {
-    root.dataset.skin = 'liveru'
+  const skin = skinOf(theme)
+  root.dataset.theme = skin ? 'light' : theme
+  if (skin) {
+    root.dataset.skin = skin
+  } else {
+    delete root.dataset.skin
+  }
+  if (skin === 'liveru') {
     // ライブルの書体は、ライブルを選んだときだけ読み込む（今までの見た目では読み込まない）
     if (!document.getElementById(LIVERU_FONT_ID)) {
       const link = document.createElement('link')
@@ -57,19 +68,18 @@ export function applyTheme(theme: Theme) {
       link.href = 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap'
       document.head.appendChild(link)
     }
-  } else {
-    delete root.dataset.skin
   }
-  setChartSkin(theme === 'liveru')
+  // 着せ替えでは目盛りの文字が 12px と大きいため、グラフの左の余白を広げる
+  setChartSkin(skin !== null)
 }
 
-/** 着せ替え「ライブル」を選んでいるか。並びを変える画面（ホームのカロリー・休憩タイマー）で使う。 */
-export function isLiveruSkin(): boolean {
-  return typeof document !== 'undefined' && document.documentElement.dataset.skin === 'liveru'
+/** 着せ替え（ポップ・クリーン）を選んでいるか。Inspicado の実例に合わせた並び（ホームのカロリー・休憩タイマー・連続記録）を使うかを決める。 */
+export function isSkinLayout(): boolean {
+  return typeof document !== 'undefined' && Boolean(document.documentElement.dataset.skin)
 }
 
-export function useIsLiveruSkin(): boolean {
-  const [value] = useState(isLiveruSkin)
+export function useIsSkinLayout(): boolean {
+  const [value] = useState(isSkinLayout)
   return value
 }
 
@@ -87,8 +97,8 @@ export function useTheme() {
     } catch {
       // 保存できない環境（プライベートブラウズ等）では、この画面を開いている間だけ有効
     }
-    // ブラウザの枠の色（theme-color）：ライブルだけ地の色に合わせ、ほかは今までの値に戻す
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'liveru' ? '#f3edff' : '#111827')
+    // ブラウザの枠の色（theme-color）：着せ替えは地の色に合わせ、ほかは今までの値に戻す
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'liveru' ? '#f3edff' : theme === 'clean' ? '#f5f5f7' : '#111827')
   }, [theme])
 
   return { theme, setTheme }

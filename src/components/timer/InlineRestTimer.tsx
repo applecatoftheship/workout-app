@@ -10,7 +10,7 @@ import {
   writeRestSeconds,
 } from '../../utils/restTimerHelpers'
 import { signalRestFinished } from './restSignals'
-import { isLiveruSkin } from '../../hooks/useTheme'
+import { isSkinLayout } from '../../hooks/useTheme'
 import './InlineRestTimer.css'
 
 // 記録画面の自動休憩タイマー（2026年12月10日）。セットを完了にした時刻（startedAt）を受け取り、
@@ -70,8 +70,8 @@ export function InlineRestTimer({ startedAt }: InlineRestTimerProps) {
     window.dispatchEvent(new CustomEvent(REST_SECONDS_EVENT, { detail: next }))
   }
 
-  // 着せ替え「ライブル」（2026年12月15日）のときだけ、Hevy に合わせた並びにする。ほかは今までの並び。
-  if (!isLiveruSkin()) {
+  // 着せ替え（ポップ・クリーン、2026年12月15日）のときだけ、Hevy に合わせた並びにする。ほかは今までの並び。
+  if (!isSkinLayout()) {
     return (
       <div className={`inline-rest-timer${isFinished ? ' inline-rest-timer--finished' : ''}`} role="timer" aria-label="休憩タイマー">
         <div className="inline-rest-timer__main">
@@ -165,7 +165,7 @@ function formatRestLength(seconds: number): string {
 // Inspicado の実例（Hevy の記録中の画面）では、種目の下に「Rest Timer: 2min 30s」と休憩の長さが書いてある。
 // 使う前でも、✓を押すと休憩が始まることと、その長さが分かるようにする（2026年12月15日）。
 export function RestTimerHint() {
-  const [isLiveru] = useState(isLiveruSkin)
+  const [isSkin] = useState(isSkinLayout)
   const [seconds, setSeconds] = useState(() => readRestSeconds(getStorage()))
   useEffect(() => {
     const handle = (event: Event) => {
@@ -175,7 +175,7 @@ export function RestTimerHint() {
     window.addEventListener(REST_SECONDS_EVENT, handle)
     return () => window.removeEventListener(REST_SECONDS_EVENT, handle)
   }, [])
-  // 着せ替え「ライブル」のときだけ出す（今までの見た目には無い）
-  if (!isLiveru) return null
+  // 着せ替えのときだけ出す（今までの見た目には無い）
+  if (!isSkin) return null
   return <p className="inline-rest-timer-hint">休憩 {formatRestLength(seconds)}（✓で始まります）</p>
 }

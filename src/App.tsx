@@ -287,8 +287,8 @@ function AppShell() {
   }, [isInitialLoadComplete, user?.id])
 
   useEffect(() => {
-    // 着せ替え「ライブル」は明るいテーマの上に重ねるので、色の組は明るいテーマの物を使う
-    applyAccentColor(profile?.accentColor, theme === 'liveru' ? 'light' : theme)
+    // 着せ替え（ポップ・クリーン）は明るいテーマの上に重ねるので、色の組は明るいテーマの物を使う
+    applyAccentColor(profile?.accentColor, theme === 'liveru' || theme === 'clean' ? 'light' : theme)
   }, [profile?.accentColor, theme])
 
   // オフライン記録対応（2026年10月31日）：オフライン中に端末保存した記録の自動送信。

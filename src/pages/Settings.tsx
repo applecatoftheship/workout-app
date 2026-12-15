@@ -327,35 +327,56 @@ export function Settings({
           <div>
             <p className="settings-row__label">ダークモード</p>
             <p className="settings-row__description">
-              {theme === 'liveru'
-                ? '現在は着せ替え「ライブル」です（オンにすると、着せ替えは外れてダークモードになります）'
+              {theme === 'liveru' || theme === 'clean'
+                ? `現在は着せ替え「${theme === 'liveru' ? 'ポップ' : 'クリーン'}」です（オンにすると、着せ替えは外れてダークモードになります）`
                 : `${theme === 'dark' ? '現在ダークモードです' : '現在ライトモードです'}（選択内容は保存され、リロード後も維持されます）`}
             </p>
           </div>
           <ToggleSwitch checked={theme === 'dark'} onChange={(checked) => setTheme(checked ? 'dark' : 'light')} label="ダークモード" />
         </div>
-        {/* 着せ替え「ライブル」（2026年12月15日）：今までの見た目（ダーク・ライト）は残し、別の着せ替えとして選べるようにする */}
-        <div className="settings-row">
+        {/* 着せ替え（2026年12月15日）：今までの見た目（ダーク・ライト）は残し、別の着せ替えとして選べるようにする。
+            ポップ＝中の名前 liveru（もとにしたデザインシステム「ライブル」から）、クリーン＝中の名前 clean（Inspicado の実例 Cal AI を参考）。
+            「なし」を選ぶと、着せ替えを選ぶ前の見た目（ダークかライト）に戻る。 */}
+        <div className="settings-row settings-row--stack">
           <div>
-            <p className="settings-row__label">着せ替え「ライブル」</p>
+            <p className="settings-row__label" id="settings-skin-label">着せ替え</p>
             <p className="settings-row__description">
               {theme === 'liveru'
-                ? 'オフにすると、オンにする前の見た目（ダークかライト）に戻ります'
-                : 'オンにすると、ライブルの見た目と並びに切り替わります'}
+                ? '現在はポップです（太い線・丸い文字）'
+                : theme === 'clean'
+                  ? '現在はクリーンです（白いカード・黒い文字）'
+                  : '着せ替えを選ぶと、ホームのカロリーと休憩タイマーの並びも変わります'}
             </p>
           </div>
-          <ToggleSwitch
-            checked={theme === 'liveru'}
-            onChange={(checked) => {
-              if (checked) {
-                rememberThemeBeforeLiveru(theme)
-                setTheme('liveru')
-              } else {
-                setTheme(readThemeBeforeLiveru())
-              }
-            }}
-            label="着せ替えをライブルにする"
-          />
+          <div className="settings-skin-picker" role="radiogroup" aria-labelledby="settings-skin-label">
+            {([
+              { value: null, label: 'なし' },
+              { value: 'liveru', label: 'ポップ' },
+              { value: 'clean', label: 'クリーン' },
+            ] as const).map((option) => {
+              const isSelected = option.value === null ? theme !== 'liveru' && theme !== 'clean' : theme === option.value
+              return (
+                <button
+                  key={option.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  className={`settings-skin-picker__option${isSelected ? ' settings-skin-picker__option--selected' : ''}`}
+                  onClick={() => {
+                    if (isSelected) return
+                    if (option.value === null) {
+                      setTheme(readThemeBeforeLiveru())
+                    } else {
+                      rememberThemeBeforeLiveru(theme)
+                      setTheme(option.value)
+                    }
+                  }}
+                >
+                  {option.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
         <div className="settings-row">
           <div>
