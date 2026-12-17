@@ -670,4 +670,11 @@
   .progress-graph__tabs > * {
     flex-shrink: 0;
   }
+
+  /* 横に送る札の並びは、はみ出しを切る箱なので、札の下にずらした影（3px）が切れていた。
+     影の分だけ下に余白を取る（2026年12月17日） */
+  .exercise-selector__chips,
+  .meal-picker__chips {
+    padding-bottom: 5px;
+  }
 }
