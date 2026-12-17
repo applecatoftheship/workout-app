@@ -273,4 +273,13 @@
     border-color: var(--color-ink);
     color: #ffffff;
   }
+
+  /* 横に並べて送る札（種目選びの部位・料理選びの分類・カレンダーとグラフのタブ）：
+     「最低 44px」の指定で文字より細く縮まないよう、縮めない（2026年12月17日） */
+  .exercise-selector__chips > *,
+  .meal-picker__chips > *,
+  .calendar-detail__tabs > *,
+  .progress-graph__tabs > * {
+    flex-shrink: 0;
+  }
 }
