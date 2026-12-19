@@ -2,11 +2,13 @@ import { useState } from 'react'
 import {
   CHART_HEIGHT,
   CHART_WIDTH,
+  DISPLAY_WIDTH,
   MARGIN_LEFT,
   MARGIN_RIGHT,
   buildAxisTicks,
   computeNiceScale,
   pointsFor,
+  valueToX,
   valueToY,
 } from '../../utils/chartHelpers'
 import { ChartDateLabels } from './ChartDateLabels'
@@ -61,8 +63,32 @@ export function TrainingNutritionChart({
   // x の位置は期間全体の日数で決め、描くのは今日（lastDrawnDate）までの分だけ。
   // 今日より先の日が 0% の線として描かれるのを防ぐ（periodDates は昇順）。
   const drawnCount = lastDrawnDate ? periodDates.filter((date) => date <= lastDrawnDate).length : periodDates.length
-  const trainingPoints = pointsFor(trainingPercents, min, range).slice(0, drawnCount)
   const nutritionPoints = pointsFor(nutritionPercents, min, range).slice(0, drawnCount)
+  // 2026年12月19日：トレーニングの負荷は、休んだ日の 0% と結ぶ折れ線をやめて、した日だけの棒にした
+  // （毎日するものではない量は棒で比べる。総ボリューム推移と同じ考え方）。
+  const count = periodDates.length
+  const step = count > 1 ? DISPLAY_WIDTH / (count - 1) : DISPLAY_WIDTH
+  // 棒の中心は、その日の点・日付と同じ位置に置く（端の日も内側に寄せない）。幅は最大 10 にして、端の日でも目盛りの数字に重ならないようにする。
+  const barWidth = Math.max(2, Math.min(10, step * 0.5))
+  const baseY = valueToY(0, min, range)
+  const trainingBars = periodTrainingDays.slice(0, drawnCount).flatMap((day, index) => {
+    if (day.volume <= 0) return []
+    const x = valueToX(index, count) - barWidth / 2
+    const y = valueToY(trainingPercents[index], min, range)
+    return [{ date: day.date, x, y, height: Math.max(1, baseY - y) }]
+  })
+  // カロリーの線は、記録の無い日（0kcal）で切る。記録の無い日を 0% として結ばない。
+  const nutritionSegments: string[][] = []
+  let currentSegment: string[] = []
+  nutritionPoints.forEach((point, index) => {
+    if (periodNutritionDays[index].calories > 0) {
+      currentSegment.push(point)
+    } else if (currentSegment.length > 0) {
+      nutritionSegments.push(currentSegment)
+      currentSegment = []
+    }
+  })
+  if (currentSegment.length > 0) nutritionSegments.push(currentSegment)
   const ticks = buildAxisTicks(min, range, 0)
 
   const totalVolume = periodTrainingDays.reduce((sum, day) => sum + day.volume, 0)
@@ -105,35 +131,33 @@ export function TrainingNutritionChart({
           y2={valueToY(100, min, range)}
           className="progress-graph__target-line"
         />
-        <polyline
-          points={trainingPoints.join(' ')}
-          fill="none"
-          className="progress-graph__line progress-graph__line--chart-training progress-graph__line--emphasis"
-        />
-        <polyline
-          points={nutritionPoints.join(' ')}
-          fill="none"
-          className="progress-graph__line progress-graph__line--chart-nutrition progress-graph__line--emphasis"
-        />
-        {trainingPoints.map((point, index) => {
-          const [cx, cy] = point.split(',').map(Number)
-          const day = periodTrainingDays[index]
-          if (day.volume <= 0) return null
-          return (
-            <circle
-              key={`training-${day.date}`}
-              cx={cx}
-              cy={cy}
-              r="4"
-              className="progress-graph__dot progress-graph__dot--chart-training progress-graph__dot--emphasis"
-              onClick={() => setSelectedDate(day.date)}
-            />
-          )
-        })}
+        {trainingBars.map((bar) => (
+          <rect
+            key={`training-${bar.date}`}
+            x={bar.x}
+            y={bar.y}
+            width={barWidth}
+            height={bar.height}
+            rx={Math.min(3, barWidth / 2)}
+            className={`progress-graph__load-bar ${bar.date === selectedDate ? 'progress-graph__load-bar--selected' : ''}`}
+          />
+        ))}
+        {nutritionSegments.map((segment) => (
+          <polyline
+            key={segment[0]}
+            points={segment.join(' ')}
+            fill="none"
+            className="progress-graph__line progress-graph__line--chart-nutrition progress-graph__line--emphasis"
+          />
+        ))}
         {nutritionPoints.map((point, index) => {
           const [cx, cy] = point.split(',').map(Number)
           const day = periodNutritionDays[index]
           if (day.calories <= 0) return null
+          // 日数が多い期間は、点が重なって帯になり棒を隠すので、点は選んだ日だけに出す（線は残る）
+          // ただし前後の日に記録が無い日（線にならない1点だけの区間）は、点を消すと値が見えなくなるので残す
+          const isolated = nutritionSegments.some((segment) => segment.length === 1 && segment[0] === point)
+          if (count > 14 && day.date !== selectedDate && !isolated) return null
           return (
             <circle
               key={`nutrition-${day.date}`}
@@ -157,12 +181,12 @@ export function TrainingNutritionChart({
 
       <div className="progress-graph__legend">
         <span className="progress-graph__legend-item">
-          <span className="progress-graph__legend-dot" style={{ background: 'var(--color-chart-training)' }} />
-          トレーニング負荷（期間内最大=100%）
+          <span className="progress-graph__legend-dot progress-graph__legend-dot--bar" />
+          トレーニング負荷の棒（期間内最大=100%）
         </span>
         <span className="progress-graph__legend-item">
           <span className="progress-graph__legend-dot" style={{ background: 'var(--color-chart-nutrition)' }} />
-          カロリー摂取（目標=100%）
+          カロリー摂取の線（目標=100%）
         </span>
         <span className="progress-graph__legend-item">
           <span className="progress-graph__legend-dot progress-graph__legend-dot--target" />

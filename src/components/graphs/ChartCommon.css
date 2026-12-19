@@ -712,3 +712,151 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* 期間のまとめ（2026年12月19日）：グラフの上に、この期間の要点を文で出す */
+.period-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-md);
+  padding: 4px var(--space-md) 6px;
+}
+
+.period-summary__title {
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.period-summary__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.period-summary__row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.period-summary__item + .period-summary__item .period-summary__row {
+  border-top: 1px solid var(--color-border);
+}
+
+.period-summary__row--link {
+  cursor: pointer;
+}
+
+.period-summary__mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.period-summary__mark--good {
+  background: var(--color-success);
+}
+
+.period-summary__mark--note {
+  background: var(--color-warning);
+}
+
+.period-summary__part {
+  display: inline-block;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+
+.period-summary__open::after {
+  content: '›';
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}
+
+.period-summary__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.period-summary__toggle {
+  min-height: 44px;
+  padding: 6px 12px;
+  margin-right: -12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-text);
+  font-family: inherit;
+  font-size: var(--font-size-body-sm);
+  cursor: pointer;
+}
+
+/* 部位ごとのボリューム：多い順に比べる横棒（いちばん多い部位＝100%）と、全体に占める割合 */
+.body-part-volume__bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-bg-base);
+  overflow: hidden;
+}
+
+.body-part-volume__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+.body-part-volume__share {
+  margin-left: 6px;
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* トレ×栄養：トレーニングの負荷は、した日だけの棒。
+   明るい背景では、線と共有の金色（--color-chart-training）だと背景との明るさの比が 1.6 しか無く、
+   細い棒（3ヶ月で約2px）が読めないため、棒だけ濃い金にする（白との比 約4.4）。 */
+:root {
+  --color-load-bar: var(--color-chart-training);
+  --load-bar-opacity: 0.75;
+}
+
+:root[data-theme='light'] {
+  --color-load-bar: #94700a;
+  --load-bar-opacity: 1;
+}
+
+.progress-graph__load-bar {
+  fill: var(--color-load-bar);
+  opacity: var(--load-bar-opacity);
+}
+
+.progress-graph__load-bar--selected {
+  opacity: 1;
+}
+
+.progress-graph__legend-dot--bar {
+  border-radius: 2px;
+  background: var(--color-load-bar);
+}

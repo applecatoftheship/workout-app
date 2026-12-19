@@ -106,3 +106,12 @@
   flex-direction: column;
   gap: var(--space-md);
 }
+
+/* まとめの行から飛んできたときの送り先（2026年12月19日）。読み上げの位置だけ移し、枠は出さない */
+.progress-graph__panel {
+  scroll-margin-top: 12px;
+}
+
+.progress-graph__panel:focus {
+  outline: none;
+}

@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { BodyPart, DailyCondition, MealLog, TrainingLog } from '../types'
 import './ProgressGraph.css'
 import '../components/graphs/ChartCommon.css'
 import { TrainingChart } from '../components/graphs/TrainingChart'
 import { TrainingVolumeChart } from '../components/graphs/TrainingVolumeChart'
-import { TrainingBodyPartDonut } from '../components/graphs/TrainingBodyPartDonut'
 import { TrainingBodyPartList } from '../components/graphs/TrainingBodyPartList'
 import type { BodyPartVolumeEntry } from '../components/graphs/TrainingBodyPartList'
 import { OneRepMaxChart } from '../components/graphs/OneRepMaxChart'
+import { PeriodSummary } from '../components/graphs/PeriodSummary'
+import { buildPeriodSummary, orderSummaryForTab } from '../utils/periodSummaryHelpers'
 import { PersonalBestList } from '../components/graphs/PersonalBestList'
 import { WeightChart } from '../components/graphs/WeightChart'
 import { SleepChart } from '../components/graphs/SleepChart'
@@ -121,6 +122,7 @@ export function ProgressGraph({
   // 推定1RM推移の種目セレクタ（指示書2026-09-15）：未選択時は「直近に実施した種目」
   // をデフォルトにする（loggedExercisesはlistLoggedExercisesが直近実施日の降順で返す）。
   const [selectedExerciseId, setSelectedExerciseId] = useState('')
+  const panelRef = useRef<HTMLDivElement>(null)
 
   const today = useMemo(() => new Date(), [])
 
@@ -378,6 +380,49 @@ export function ProgressGraph({
   const volumeToDate = periodTrainingDays.filter((day) => day.date <= toDateKey(today)).reduce((sum, day) => sum + day.volume, 0)
   const volumeDiff = previousPeriodTotalVolume != null ? volumeToDate - previousPeriodTotalVolume : null
 
+  // 期間のまとめ（2026年12月19日）：グラフの上に、この期間の要点を文で出す。
+  // 集計はこの画面の既存の値を使い、体重・睡眠は「実際に記録した日」だけを数える（未記録の 0 は入れない）。
+  const periodSummaryItems = useMemo(() => {
+    const periodConditions = sortedConditions.filter(
+      (condition) => condition.date >= periodStartKey && condition.date <= periodEndKey,
+    )
+    return buildPeriodSummary({
+      trainingCount,
+      totalVolume,
+      volumeDiff,
+      bodyParts: bodyPartVolume.map((item) => ({ bodyPart: item.bodyPart, volume: item.volume, diff: item.diff })),
+      periodBests: personalBests.filter(
+        (entry) => entry.achievedDate >= periodStartKey && entry.achievedDate <= periodEndKey,
+      ),
+      weights: periodConditions.map((condition) => condition.weight).filter((weight) => weight > 0),
+      sleepHours: periodConditions.map((condition) => condition.sleepHours).filter((hours) => hours > 0),
+      targetSleepHours,
+    })
+  }, [
+    sortedConditions,
+    periodStartKey,
+    periodEndKey,
+    trainingCount,
+    totalVolume,
+    volumeDiff,
+    bodyPartVolume,
+    personalBests,
+    targetSleepHours,
+  ])
+
+  // まとめの行を押したとき：そのグラフに切り替え、グラフの所まで画面を送って、そこに読み上げの位置も移す。
+  const openChartFromSummary = (tab: ChartType) => {
+    setSelectedChart(tab)
+    const panel = panelRef.current
+    if (!panel) return
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    panel.focus({ preventScroll: true })
+    // 切り替えた後の画面（まとめの並びとグラフの高さが変わる）が描かれてから送る
+    requestAnimationFrame(() => {
+      panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    })
+  }
+
   return (
     <section className="progress-graph">
       <div className="progress-graph__header">
@@ -410,7 +455,9 @@ export function ProgressGraph({
         ))}
       </div>
 
-      <div className="progress-graph__panel">
+      <PeriodSummary items={orderSummaryForTab(periodSummaryItems, selectedChart)} onOpenTab={openChartFromSummary} />
+
+      <div className="progress-graph__panel" ref={panelRef} tabIndex={-1}>
         {selectedChart === 'training' ? (
           <>
             <TrainingChart
@@ -427,7 +474,6 @@ export function ProgressGraph({
               totalVolume={totalVolume}
               volumeDiff={volumeDiff}
             />
-            <TrainingBodyPartDonut bodyPartVolume={bodyPartVolume} />
             <TrainingBodyPartList bodyPartVolume={bodyPartVolume} />
             <OneRepMaxChart
               exercises={loggedExercises}

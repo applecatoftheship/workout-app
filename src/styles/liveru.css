@@ -197,6 +197,7 @@
   .login-card,
   .record-sheet,
   .progress-graph__chart-wrapper,
+  .period-summary,
   .celebration-card {
     border: var(--stroke-ui) solid var(--color-ink);
     background: var(--color-bg-surface);
@@ -212,7 +213,8 @@
     gap: 24px;
   }
 
-  .progress-graph__chart-wrapper {
+  .progress-graph__chart-wrapper,
+  .period-summary {
     border-radius: var(--radius-lg);
   }
 
